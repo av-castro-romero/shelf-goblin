@@ -173,7 +173,7 @@ function csv(){const cols=['title','kind','format','author','publisher','vols','
 function cover(it,big){
   const c=PAL[hash(it.publisher||it.title)%PAL.length],c2=PAL[hash(it.title)%PAL.length],pat=hash(it.title)%4;
   const bg=pat===0?`repeating-linear-gradient(135deg,${c} 0 14px,${c2} 14px 18px)`:pat===1?`radial-gradient(circle at 30% 25%,${c2} 0 18%,transparent 19%),${c}`:pat===2?`linear-gradient(${c} 62%,${c2} 62%)`:`radial-gradient(${c2} 2px,transparent 2.5px) 0 0/12px 12px,${c}`;
-  const src=it.coverData||safeUrl(it.coverUrl)||(it.isbn&&/^\d{10,13}$/.test(it.isbn)&&!it.noCover?`https://covers.openlibrary.org/b/isbn/${it.isbn}-M.jpg?default=false`:'');
+  const src=it.coverData||safeUrl(it.coverUrl)||(it.isbn&&/^\d{10,13}$/.test(it.isbn)&&!it.noCover&&!it.coverChecked?`https://covers.openlibrary.org/b/isbn/${it.isbn}-M.jpg?default=false`:'');
   const tag=it.format==='digital'?'⚡ ':'';
   return `<div class="cv${big?' big':''}" style="background:${bg}"><span class="cvt">${esc(it.title)}</span>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="cvk">${tag}${it.kind==='manga'?(it.owned>1?it.owned+' vols':'manga'):it.kind==='gn'?'GN':'novel'}</span></div>`;
 }
@@ -223,6 +223,7 @@ function hubView(){
    <h3 class="sub">Most-hoarded authors</h3>${bars(s.authors,5,'var(--sun)')}
    <h3 class="sub">Publishers</h3>${bars(s.pubs,6,'var(--vio)')}
    <h3 class="sub">Which shelf</h3>${bars(s.locs,9,'var(--teal)')}</section>
+  ${coverPanel()}
   <section class="panel"><h2>Keep it safe</h2>
    <p class="small ${daysSince===null||daysSince>14?'':'mute'}" style="${daysSince===null||daysSince>14?'color:var(--pink);font-weight:800':''}">${daysSince===null?'No backup yet. Your library only lives on this phone, so make one.':daysSince===0?'Backed up today.':`Last backup ${daysSince} day${daysSince===1?'':'s'} ago.`}</p>
    <div class="row"><button class="btn pink" id="backup">Download backup</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore<input type="file" accept=".json,application/json" id="restore" hidden></label><button class="btn ghost" id="csv">Copy as CSV</button></div>
@@ -408,6 +409,29 @@ async function identify(isbn){
 }
 const blank=({isbn}={})=>({id:'',kind:'manga',format:'physical',title:'',author:'',publisher:'',vols:'1',owned:1,out:null,done:'?',read:'Unread',lgbt:'?',genres:[],loc:'',price:null,rating:null,notes:'',isbn:isbn||'',pages:null,blurb:''});
 
+/* ---------- cover finder ---------- */
+const COV={running:false,done:0,total:0,found:0};
+function coverPanel(){
+  const todo=[...items.values()].filter(x=>!x.coverUrl&&!x.coverData&&!x.coverChecked).length;
+  if(!COV.running&&!todo&&!COV.total)return '';
+  const pct=COV.total?Math.round(COV.done/COV.total*100):0;
+  return `<section class="panel"><h2>Covers</h2>${COV.running?`<p class="small">Hunting… ${COV.done} of ${COV.total} checked, ${COV.found} found.</p><div class="prog"><i style="width:${pct}%"></i></div><p class="small mute">Keep the app open. You can browse while it works.</p>`:COV.total?`<p class="small">Done: found ${COV.found} covers out of ${COV.total}. The rest keep their goblin-made covers, or use “Use my photo” on any book.</p>`:`<p class="small">${todo} books don’t have a real cover saved yet. The goblin can look them up (needs internet, takes a few minutes).</p><button class="btn teal" id="findcovers">Find missing covers</button>`}</section>`;
+}
+const imgOK=url=>new Promise(res=>{const i=new Image();const t=setTimeout(()=>res(false),8000);i.onload=()=>{clearTimeout(t);res(i.naturalWidth>40)};i.onerror=()=>{clearTimeout(t);res(false)};i.src=url});
+async function gbCover(q){try{const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=1&q='+encodeURIComponent(q));if(!r.ok)return '';const j=await r.json();const l=j.items&&j.items[0]&&j.items[0].volumeInfo.imageLinks;return l?(l.thumbnail||l.smallThumbnail||'').replace(/^http:/,'https:').replace('&edge=curl',''):''}catch(e){return ''}}
+async function coverFor(it){
+  if(it.isbn&&/^\d{10,13}$/.test(it.isbn)){const ol=`https://covers.openlibrary.org/b/isbn/${it.isbn}-M.jpg?default=false`;if(await imgOK(ol))return ol;const g=await gbCover('isbn:'+it.isbn);if(g)return g}
+  const t=it.title.replace(/\(.*?\)/g,'').trim();const a=(it.author||'').split(/[,&]/)[0].trim();
+  return await gbCover(`intitle:"${t}"${it.kind==='manga'?' 1':''}${a&&a.length>2?' inauthor:'+a:''}`)||await gbCover(t+(it.kind==='manga'?' manga vol 1':''));
+}
+async function findCovers(){
+  if(!navigator.onLine){toast('Needs internet');return}
+  const list=[...items.values()].filter(x=>!x.coverUrl&&!x.coverData&&!x.coverChecked);
+  Object.assign(COV,{running:true,done:0,total:list.length,found:0});render();
+  let i=0;const worker=async()=>{while(i<list.length){const it=list[i++];const url=await coverFor(it);const cur=items.get(it.id);if(cur){if(url){cur.coverUrl=url;COV.found++}cur.coverChecked=true;await tx('items','readwrite',s=>s.put(cur))}COV.done++;if(COV.done%10===0&&view==='hub'&&!$('#sheet-root').innerHTML)render()}};
+  await Promise.all([worker(),worker(),worker()]);COV.running=false;render();toast(`Found ${COV.found} covers`);
+}
+
 /* ---------- render + events ---------- */
 function render(){
   const V={hub:hubView,shelf:shelfView,add:addView,fate:fateView,wants:wantsView};
@@ -427,6 +451,7 @@ document.addEventListener('click',async e=>{
   if(id==='more'){S.limit+=60;render();return}
   if(id==='install'&&installEvt){installEvt.prompt();await installEvt.userChoice;installEvt=null;render();return}
   if(id==='backup'){backup();return}
+  if(id==='findcovers'){findCovers();return}
   if(id==='csv'){navigator.clipboard.writeText(csv()).then(()=>toast('Copied! Paste it into a sheet.'),()=>toast('Couldn’t copy here'));return}
   if(d.fp){S.fatePool=d.fp;shuffleFate();render();return}
   if(d.fm){S.fateMode=d.fm;render();return}
