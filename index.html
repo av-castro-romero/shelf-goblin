@@ -122,6 +122,7 @@ body.fatebg{background:#2b1838;color:#fbeef7}
 .stars10{display:flex;gap:1px;flex-wrap:nowrap}.stars10 button{border:0;background:none;padding:2px;font-size:27px;line-height:1;color:var(--line);flex:1;min-width:0}.stars10 button.on{color:var(--sun)}
 .tagbox{display:flex;flex-wrap:wrap;gap:6px}.tagc{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-weight:700;font-size:13px;min-height:34px}.tagc.on{background:var(--pink);border-color:var(--pink);color:#2b1838}
 .oldread{display:flex;gap:10px;align-items:flex-start;margin:8px 0 0;padding:12px;border:2px dashed var(--line);border-radius:14px;font-size:14px;font-weight:500;color:var(--ink)}.oldread input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--teal)}
+.stars10 button.half{background:linear-gradient(90deg,var(--sun) 50%,var(--line) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 </style></head><body>
 <div id="banner" class="banner" hidden></div>
 <main id="view"><div class="wrap"><p class="disp" style="font-size:28px;margin-top:30px">Waking the goblin…</p></div></main>
@@ -252,7 +253,7 @@ function hubView(){
   <section class="panel"><h2>Keep it safe</h2>
    <p class="small ${daysSince===null||daysSince>14?'':'mute'}" style="${daysSince===null||daysSince>14?'color:var(--pink);font-weight:800':''}">${daysSince===null?'No backup yet. Your library only lives on this phone, so make one.':daysSince===0?'Backed up today.':`Last backup ${daysSince} day${daysSince===1?'':'s'} ago.`}</p>
    <div class="row"><button class="btn pink" id="backup">Download backup</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore<input type="file" accept=".json,application/json" id="restore" hidden></label><button class="btn ghost" id="csv">Copy as CSV</button></div>
-   <p class="small mute">App version 10 · Back up after big changes, and before switching phones: restore the file on the new phone and everything moves over.</p></section>
+   <p class="small mute">App version 11 · Back up after big changes, and before switching phones: restore the file on the new phone and everything moves over.</p></section>
   </div>`;
 }
 
@@ -455,14 +456,15 @@ const blank=({isbn}={})=>({id:'',kind:'manga',format:'physical',title:'',author:
 const TAGS=['Would re-read','Keeper','Would recommend','Would NOT recommend','Meh','DNF','Comfort read','Fluffy','Made me cry','Angsty','Funny','Slow burn','Spicy','Explicit scenes','Gorgeous art','Hidden gem','Overhyped','Plot twist!','Found family','Brain rot (affectionate)'];
 const allTags=()=>{const set=new Set(TAGS);items.forEach(x=>(x.tags||[]).forEach(t=>set.add(t)));return[...set]};
 const usedTags=()=>{const m={};items.forEach(x=>(x.tags||[]).forEach(t=>m[t]=(m[t]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+const starCls=(r,n)=>r>=n?'on':r>=n-.5?'half':'';
 function rateBlock(it){const r=it.rating||0;const tg=new Set(it.tags||[]);
-  return `<label>Your rating <span class="mute" id="rlab">${r?r+' / 10':'not rated'}</span></label><div class="stars10">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-star="${n}" class="${r>=n?'on':''}" aria-label="${n} out of 10">★</button>`).join('')}</div>
+  return `<label>Your rating <span class="mute" id="rlab">${r?r+' / 10':'not rated'}</span></label><div class="stars10">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-star="${n}" class="${starCls(r,n)}" aria-label="${n} out of 10">★</button>`).join('')}</div>
   <label>Tags</label><div class="tagbox">${allTags().map(t=>`<button class="tagc${tg.has(t)?' on':''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
   <div class="row" style="gap:6px;margin-top:6px"><input id="newtag" placeholder="Make your own tag" style="flex:1"><button class="chip" id="addtag">Add</button></div>
   <label for="f-review">One-line review (optional)</label><input id="f-review" value="${esc(it.review||'')}" placeholder="e.g. emotionally destroyed, 10/10 would cry again">`}
 function wireRate(cur,paint){
   const lab=()=>{const l=$('#rlab');if(l)l.textContent=cur.rating?cur.rating+' / 10':'not rated'};
-  document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{const n=+b.dataset.star;cur.rating=cur.rating===n?null:n;document.querySelectorAll('[data-star]').forEach(x=>x.classList.toggle('on',(cur.rating||0)>=+x.dataset.star));lab()});
+  document.querySelectorAll('[data-star]').forEach(b=>b.onclick=ev=>{const rect=b.getBoundingClientRect();const half=ev.clientX&&ev.clientX<rect.left+rect.width/2;const n=+b.dataset.star-(half?.5:0);cur.rating=cur.rating===n?null:n;document.querySelectorAll('[data-star]').forEach(x=>x.className=starCls(cur.rating||0,+x.dataset.star));lab()});
   const wireTag=b=>b.onclick=()=>{const t=b.dataset.tag;const tg=new Set(cur.tags||[]);tg.has(t)?tg.delete(t):tg.add(t);cur.tags=[...tg];b.classList.toggle('on',tg.has(t));if(t==='DNF'&&paint){cur.read=tg.has(t)?'DNF':(readCount(cur)?'Reading':'Unread');paint()}};
   document.querySelectorAll('[data-tag]').forEach(wireTag);
   $('#addtag').onclick=()=>{const v=$('#newtag').value.trim().slice(0,30);if(!v)return;const tg=new Set(cur.tags||[]);tg.add(v);cur.tags=[...tg];$('#newtag').value='';let b=[...document.querySelectorAll('[data-tag]')].find(x=>x.dataset.tag===v);if(!b){b=document.createElement('button');b.className='tagc';b.dataset.tag=v;b.textContent=v;$('.tagbox').append(b);wireTag(b)}b.classList.add('on')};
@@ -607,8 +609,8 @@ function questView(){
 }
 
 function ratingsPanel(){const r=[...items.values()].filter(x=>x.rating);if(!r.length)return `<section class="panel"><h2>Ratings</h2><p class="small mute">Rate things out of 10 and tag them (“made me cry”, “would re-read”…). The goblin will ask when you finish something, and keep score here.</p></section>`;
-  const avg=(r.reduce((s,x)=>s+x.rating,0)/r.length).toFixed(1);const dist=[10,9,8,7,6,5,4,3,2,1].map(n=>[n+'/10',r.filter(x=>x.rating===n).length]).filter(d=>d[1]);const top=r.sort((a,b)=>b.rating-a.rating).slice(0,5);
-  return `<section class="panel"><h2>Ratings</h2><p><b>${r.length}</b> rated · average <b>${avg}</b>/10</p>${bars(dist,10,'var(--sun)')}${usedTags().length?`<h3 class="sub">Your tags</h3>${bars(usedTags(),8,'var(--pink)')}`:''}<h3 class="sub">Top rated</h3><div class="mini">${top.map(x=>`<button class="cardb" data-id="${esc(x.id)}">${cover(x)}<span>★${x.rating} ${esc(x.title)}</span></button>`).join('')}</div></section>`}
+  const avg=(r.reduce((s,x)=>s+x.rating,0)/r.length).toFixed(1);const dist=[10,9.5,9,8.5,8,7.5,7,6.5,6,5.5,5,4.5,4,3.5,3,2.5,2,1.5,1,.5].map(n=>[n+'/10',r.filter(x=>x.rating===n).length]).filter(d=>d[1]);const top=r.sort((a,b)=>b.rating-a.rating).slice(0,5);
+  return `<section class="panel"><h2>Ratings</h2><p><b>${r.length}</b> rated · average <b>${avg}</b>/10</p>${bars(dist,20,'var(--sun)')}${usedTags().length?`<h3 class="sub">Your tags</h3>${bars(usedTags(),8,'var(--pink)')}`:''}<h3 class="sub">Top rated</h3><div class="mini">${top.map(x=>`<button class="cardb" data-id="${esc(x.id)}">${cover(x)}<span>★${x.rating} ${esc(x.title)}</span></button>`).join('')}</div></section>`}
 
 /* ---------- cover finder ---------- */
 const COV={running:false,done:0,total:0,found:0};
