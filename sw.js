@@ -1,5 +1,5 @@
 // Shelf Goblin service worker: the app shell works offline; covers are cached as they load.
-const VERSION = 'sg-v1';
+const VERSION='sg-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './zxing.min.js', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

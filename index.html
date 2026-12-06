@@ -190,6 +190,7 @@ const bars=(list,max=6,col='var(--pink)')=>{const top=list.slice(0,max);const m=
 const goblin=()=>`<svg class="gob" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="34" ry="5" fill="#000" opacity=".12"/><path d="M28 50 12 30l26 10zM92 50l16-20-26 10z" fill="#7fd36e"/><circle cx="60" cy="62" r="40" fill="#8fe07c"/><path d="M24 70a36 30 0 0 0 72 0" fill="#76c865"/><circle cx="46" cy="56" r="11" fill="#fff"/><circle cx="76" cy="56" r="11" fill="#fff"/><circle cx="48" cy="58" r="5" fill="#2b1838"/><circle cx="74" cy="58" r="5" fill="#2b1838"/><path d="M50 76q10 8 20 0" stroke="#2b1838" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="36" y="84" width="48" height="26" rx="4" fill="#ff6fae"/><rect x="58" y="84" width="4" height="26" fill="#2b1838" opacity=".3"/></svg>`;
 
 function emptyView(){return `<div class="wrap"><div class="hero">${goblin()}<div><h1>No books yet.</h1><p>Your library lives only on this device. Load the backup file Claude made for you, or start from scratch.</p></div></div>
+ ${installEvt?`<div class="panel" style="background:var(--sun);color:#2b1838;border-color:var(--sun)"><b>Put the goblin on your home screen</b><p class="small" style="margin:4px 0 10px">Then it opens like an app and works offline.</p><button class="btn" id="install">Install</button></div>`:''}
  <div class="panel"><h2>Load your library</h2><p class="small mute">Pick <b>shelf-goblin-library.json</b> (or any Shelf Goblin backup) from your downloads.</p><label class="btn pink" style="display:inline-flex;align-items:center">Choose backup file<input type="file" accept=".json,application/json" id="restoreFirst" hidden></label></div>
  <div class="panel"><h2>Or start fresh</h2><button class="btn ghost" data-go="add">Add my first book</button></div></div>`}
 
@@ -444,7 +445,7 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet-root').innerHTML)closeSheet();if(e.key==='Enter'&&e.target.id==='fnum')$('#fgo').click();if(e.key==='Enter'&&e.target.id==='isbn')$('#isbngo').click()});
 addEventListener('online',render);addEventListener('offline',render);
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(view==='hub')render()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(view==='hub')render()});addEventListener('appinstalled',()=>{installEvt=null;render()});
 
 (async()=>{
   try{idb=await openDB();const [it,w]=await Promise.all([getAll('items'),getAll('wish')]);items=new Map(it.map(x=>[x.id,x]));wish=new Map(w.map(x=>[x.id,x]));lastBackup=await getMeta('lastBackup')||null}
