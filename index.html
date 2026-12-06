@@ -121,6 +121,7 @@ body.fatebg{background:#2b1838;color:#fbeef7}
 .conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 1.6s ease-in forwards}@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 .stars10{display:flex;gap:1px;flex-wrap:nowrap}.stars10 button{border:0;background:none;padding:2px;font-size:27px;line-height:1;color:var(--line);flex:1;min-width:0}.stars10 button.on{color:var(--sun)}
 .tagbox{display:flex;flex-wrap:wrap;gap:6px}.tagc{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-weight:700;font-size:13px;min-height:34px}.tagc.on{background:var(--pink);border-color:var(--pink);color:#2b1838}
+.oldread{display:flex;gap:10px;align-items:flex-start;margin:8px 0 0;padding:12px;border:2px dashed var(--line);border-radius:14px;font-size:14px;font-weight:500;color:var(--ink)}.oldread input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--teal)}
 </style></head><body>
 <div id="banner" class="banner" hidden></div>
 <main id="view"><div class="wrap"><p class="disp" style="font-size:28px;margin-top:30px">Waking the goblin…</p></div></main>
@@ -367,6 +368,7 @@ function openItem(id,draft){
    ${!isNew&&it.kind==='manga'?`<button class="btn sun" id="nextvol" style="margin-top:6px">I bought vol ${Math.max(0,...parseVols(it.vols))+1}</button>`:''}</div></div>
   ${ownedList(it).length>1?`<label>Volumes read <span class="mute">(tap to toggle)</span></label><div class="vstrip" id="vstrip">${ownedList(it).map(v=>`<button data-rv="${v}" class="${readSet(it).has(v)?'on':''}">${v}</button>`).join('')}</div><div class="row" style="gap:6px"><button class="chip" id="rvnext">+ next vol</button><button class="chip" id="rvall">All read</button><button class="chip" id="rvnone">None</button></div>`:''}
   <label>Read status</label><div class="chips">${READS.map(r=>`<button class="chip${it.read===r?' on':''}" data-rs="${r}">${r}</button>`).join('')}</div>
+  ${isNew?'':`<label class="oldread"><input type="checkbox" id="oldread"><span><b>Old read</b> — I read this before. Update my progress, but don’t count it as today’s reading (no XP, streak or quests).</span></label>`}
   ${rateBlock(it)}
   <div class="grid2"><div><label for="f-title">Title</label><input id="f-title" value="${esc(it.title)}"></div><div><label for="f-author">Author</label><input id="f-author" value="${esc(it.author)}"></div></div>
   <div class="grid2"><div><label for="f-kind">Type</label><select id="f-kind">${Object.entries(KIND).map(([k,v])=>`<option value="${k}" ${it.kind===k?'selected':''}>${v}</option>`).join('')}</select></div><div><label for="f-format">Format</label><select id="f-format"><option value="physical" ${it.format!=='digital'?'selected':''}>Physical</option><option value="digital" ${it.format==='digital'?'selected':''}>Digital</option></select></div></div>
@@ -393,7 +395,7 @@ function openItem(id,draft){
     if(c.read==='Read'&&readCount(c)<ownedList(c).length)c.readVols=fmtVols(new Set(ownedList(c)));syncStatus(c);
     const before=isNew?new Set():readSet(it);const after=readSet(c);const newly=[...after].filter(v=>!before.has(v)).sort((a,b)=>a-b);
     if(isNew){c.id=c.kind[0]+'-'+norm(c.title).slice(0,50)+'-'+Date.now().toString(36);c.added=today();c.owned=ownedList(c).length}
-    let catchup=isNew;if(!isNew&&newly.length>=4){closeSheet();catchup=await askCatchup(newly.length)}
+    const old=$('#oldread')&&$('#oldread').checked;let catchup=isNew||old;if(!catchup&&newly.length>=4){closeSheet();catchup=await askCatchup(newly.length)}
     await rated(c,isNew?null:it);await saveItem(c);closeSheet();render();toast(isNew?'Added to the hoard':'Saved');
     if(isNew)await logEvent({t:'buy',n:ownedList(c).length,id:c.id});
     if(newly.length)await logRead(c,newly,{catchup,before:before.size});};
