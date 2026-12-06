@@ -101,7 +101,7 @@ body.fatebg{background:#2b1838;color:#fbeef7}
 .scanbox video{width:100%;height:100%;object-fit:cover}
 .scanbox::after{content:"";position:absolute;left:10%;right:10%;top:45%;height:3px;background:var(--pink);box-shadow:0 0 12px var(--pink);animation:scan 1.6s ease-in-out infinite alternate}
 @keyframes scan{from{top:30%}to{top:65%}}
-.tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important}.tab{font-size:11px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px;margin:0 0 14px}.seg button{border:0;background:none;border-radius:999px;min-height:40px;font-weight:800;color:var(--mute)}.seg button.on{background:var(--ink);color:var(--bg)}
 .bosscard{background:#2b1838;color:#fbeef7;border-radius:22px;padding:16px;margin-bottom:14px;border:0;width:100%;text-align:left;display:block}
 .bossbtn{display:block;width:100%;border:0;background:none;padding:0;text-align:left;color:inherit}.bosssvg{width:96px;flex:none}.hp{height:14px;background:#4a2f63;border-radius:7px;overflow:hidden;margin-top:8px}.hp i{display:block;height:100%;background:linear-gradient(90deg,#e94f64,#ff8a3d);border-radius:7px}
 .xpbar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}.xpbar.sm{height:8px;margin:6px 0 2px}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#9bd35a);border-radius:6px}
@@ -130,7 +130,6 @@ body.fatebg{background:#2b1838;color:#fbeef7}
 <button class="tab" data-v="add"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></span>Add</button>
 <button class="tab" data-v="quest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Quest</button>
 <button class="tab" data-v="fate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 18h16l-3-9-5 4-5-4zM12 4l1.5 3h-3z"/></svg>Fate</button>
-<button class="tab" data-v="wants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>Wants</button>
 </nav>
 <div id="toast" class="toast" role="status"></div>
 <div id="sheet-root"></div>
@@ -271,7 +270,7 @@ function shelfList(){
 function shelfView(){
   const list=shelfList(),show=list.slice(0,S.limit);
   const chip=(key,val,label)=>`<button class="chip${S[key]===val?' on':''}" data-set="${key}" data-val="${val}">${label}</button>`;
-  return `<div class="wrap"><h1 style="font-size:34px;margin:4px 0 12px">The shelf</h1>
+  return `<div class="wrap"><div class="seg" role="tablist"><button data-go="shelf" class="${view==='shelf'?'on':''}" role="tab">My books</button><button data-go="wants" class="${view==='wants'?'on':''}" role="tab">Wants &amp; picks</button></div>
   <input id="q" type="search" placeholder="Search titles, authors, genres…" value="${esc(S.q)}" aria-label="Search">
   <div class="chips" style="margin-top:10px">${chip('kind','all','Everything')}${chip('kind','manga','Manga')}${chip('kind','book','Books')}${chip('kind','gn','Graphic novels')}</div>
   <div class="chips">${chip('read','all','Any status')}${READS.map(r=>chip('read',r,r)).join('')}</div>
@@ -328,7 +327,7 @@ function wantsView(){
   const cost=gaps.filter(o=>o.pri===1).reduce((s,o)=>s+o.m.length*(o.x.price||12),0);
   const w=[...wish.values()].sort((a,b)=>String(b.added).localeCompare(String(a.added)));
   const moods=[['cozy','Cozy'],['yearn','Yearning'],['wreck','Wreck me'],['laugh','Make me laugh'],['quick','Quick win'],['epic','Big commitment']];
-  return `<div class="wrap"><h1 style="font-size:34px;margin:4px 0 12px">Wants &amp; picks</h1>
+  return `<div class="wrap"><div class="seg" role="tablist"><button data-go="shelf" class="${view==='shelf'?'on':''}" role="tab">My books</button><button data-go="wants" class="${view==='wants'?'on':''}" role="tab">Wants &amp; picks</button></div>
   <section class="panel"><h2>Read from your own shelf</h2><p class="small mute">Pick a mood. The goblin digs through what you own and haven’t read.</p>
    <div class="chips">${moods.map(([v,l])=>`<button class="chip${S.mood===v?' on':''}" data-mood="${v}">${l}</button>`).join('')}</div>${S.mood?moodPicks(S.mood):''}</section>
   <section class="panel"><h2>What should I buy next?</h2><p class="small mute">Copies a summary of your taste and everything you own. Paste it into Claude and ask for recommendations.</p><button class="btn teal" id="taste">Copy my taste for Claude</button></section>
@@ -636,7 +635,7 @@ async function findCovers(){
 function render(){
   const V={hub:hubView,shelf:shelfView,add:addView,quest:questView,fate:fateView,wants:wantsView};
   $('#view').innerHTML=V[view]();
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===view));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===(view==='wants'?'shelf':view)));
   document.body.classList.toggle('fatebg',view==='fate');
   if(view==='shelf'){const s=$('#sort');s.value=S.sort;const q=$('#q');q.oninput=()=>{S.q=q.value;S.limit=60;clearTimeout(q._t);q._t=setTimeout(()=>{const pos=q.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)},250)};s.onchange=()=>{S.sort=s.value;render()}}
   const b=$('#banner');if(!navigator.onLine){b.textContent='Offline. Everything still works except looking up new books and covers.';b.hidden=false}else b.hidden=true;
