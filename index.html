@@ -275,7 +275,7 @@ function shelfView(){
   <input id="q" type="search" placeholder="Search titles, authors, genres…" value="${esc(S.q)}" aria-label="Search">
   <div class="chips" style="margin-top:10px">${chip('kind','all','Everything')}${chip('kind','manga','Manga')}${chip('kind','book','Books')}${chip('kind','gn','Graphic novels')}</div>
   <div class="chips">${chip('read','all','Any status')}${READS.map(r=>chip('read',r,r)).join('')}</div>
-  <div class="chips">${chip('flag','','No extras')}${chip('flag','gaps','Has gaps')}${chip('flag','noloc','No shelf yet')}${chip('flag','lgbt','LGBTQ+')}${chip('flag','fav','Rated 8+')}${chip('flag','rated','Rated')}${chip('flag','digital','Digital')}${chip('flag','physical','Physical')}
+  <div class="chips">${chip('flag','','No extras')}${chip('flag','gaps','Has gaps')}${chip('flag','noloc','No shelf yet')}${chip('flag','lgbt','LGBTQ+')}${chip('flag','fav','Faves (8–10 ★)')}${chip('flag','rated','Rated by me')}${chip('flag','digital','Digital')}${chip('flag','physical','Physical')}
    <select id="sort" aria-label="Sort" style="width:auto;min-height:38px;padding:6px 10px;border-radius:999px"><option value="az">A–Z</option><option value="added">Newest added</option><option value="vols">Most volumes</option><option value="rating">Highest rated</option></select></div>
   ${usedTags().length?`<div class="chips">${chip('tag','','Any tag')}${usedTags().map(([t,n])=>`<button class="chip${S.tag===t?' on':''}" data-set="tag" data-val="${esc(t)}">${esc(t)} · ${n}</button>`).join('')}</div>`:''}
   <p class="small mute">${list.length} ${list.length===1?'title':'titles'}</p>
