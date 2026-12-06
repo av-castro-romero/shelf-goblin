@@ -2,19 +2,25 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Shelf Goblin</title>
 <meta name="theme-color" content="#2b1838">
+<link rel="preload" href="fonts/baloo-2-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/baloo-2-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
+@font-face{font-family:'Baloo 2';font-weight:500;font-display:swap;src:url(fonts/baloo-2-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:600;font-display:swap;src:url(fonts/baloo-2-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:700;font-display:swap;src:url(fonts/baloo-2-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
 /* Shelf Goblin: an offline hub for a large manga and book hoard.
    Fonts are system fonts on purpose, so the app looks the same offline. */
 :root{color-scheme:light dark;--bg:#fff4ea;--card:#fff;--ink:#2b1838;--mute:#7a6a86;--line:#ecd9e6;--pink:#ff6fae;--sun:#ffd23f;--teal:#18b7a0;--plum:#2b1838;--vio:#7b5cff;
- --disp:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Nunito","Segoe UI",system-ui,sans-serif}
+ --disp:"Baloo 2",system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#1c1026;--card:#2b1838;--ink:#fbeef7;--mute:#bba8c8;--line:#45305a}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(88px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
-h1,h2,h3,.disp{font-family:var(--disp);font-weight:900;line-height:1.05;margin:0;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 "Baloo 2",system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip;padding-bottom:calc(88px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
+h1,h2,h3,.disp{font-family:var(--disp);font-weight:800;line-height:1.1;margin:0;letter-spacing:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .wrap{max-width:920px;margin:0 auto;padding:16px}
@@ -48,7 +54,7 @@ label{font-size:13px;font-weight:800;color:var(--mute);display:block;margin:10px
 .hero h1{font-size:clamp(28px,7vw,44px)}.quip{margin:8px 0 0;font-weight:700}
 .gob{width:110px;height:110px;animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px) rotate(-2deg)}}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.tile{background:var(--c);color:#2b1838;border-radius:20px;padding:14px}.tile b{font-family:var(--disp);font-weight:900;font-size:clamp(24px,5vw,32px);display:block;line-height:1}.tile span{font-size:13px;font-weight:700}
+.tile{background:var(--c);color:#2b1838;border-radius:20px;padding:14px}.tile b{font-family:var(--disp);font-weight:800;font-size:clamp(24px,5vw,32px);display:block;line-height:1}.tile span{font-size:13px;font-weight:700}
 @media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:86px minmax(0,1fr)}.gob{width:86px;height:86px}}
 .bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
 .bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{height:12px;border-radius:6px;display:block;min-width:3px}.bar b{text-align:right}
@@ -67,7 +73,7 @@ label{font-size:13px;font-weight:800;color:var(--mute);display:block;margin:10px
 
 .addgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .bigbtn{background:var(--c);color:#2b1838;border:0;border-radius:22px;padding:18px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:110px;cursor:pointer}
-.bigbtn b{font-family:var(--disp);font-weight:900;font-size:21px;line-height:1.05}.bigbtn span{font-size:14px;font-weight:600}
+.bigbtn b{font-family:var(--disp);font-weight:800;font-size:21px;line-height:1.05}.bigbtn span{font-size:14px;font-weight:600}
 @media(max-width:600px){.addgrid{grid-template-columns:1fr}.bigbtn{min-height:84px}}
 
 body.fatebg{background:#2b1838;color:#fbeef7}
