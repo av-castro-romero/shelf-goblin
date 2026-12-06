@@ -255,7 +255,7 @@ function hubView(){
   <section class="panel"><h2>Keep it safe</h2>
    <p class="small ${daysSince===null||daysSince>14?'':'mute'}" style="${daysSince===null||daysSince>14?'color:var(--pink);font-weight:800':''}">${daysSince===null?'No backup yet. Your library only lives on this phone, so make one.':daysSince===0?'Backed up today.':`Last backup ${daysSince} day${daysSince===1?'':'s'} ago.`}</p>
    <div class="row"><button class="btn pink" id="backup">Download backup</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore<input type="file" accept=".json,application/json" id="restore" hidden></label><button class="btn ghost" id="csv">Copy as CSV</button></div>
-   <p class="small mute">App version 13 · Back up after big changes, and before switching phones: restore the file on the new phone and everything moves over.</p></section>
+   <p class="small mute">App version 14 · Back up after big changes, and before switching phones: restore the file on the new phone and everything moves over.</p></section>
   </div>`;
 }
 
@@ -288,7 +288,8 @@ function shelfView(){
 }
 
 function addView(){
-  return `<div class="wrap"><h1 style="font-size:34px;margin:4px 0 6px">New arrival</h1><p class="mute" style="margin-top:0">Bought something? (Of course you did.)</p>
+  return `<div class="wrap"><h1 style="font-size:34px;margin:4px 0 6px">New arrival</h1><p class="mute" style="margin-top:0">${S.backfill?'Logging books you already own. Take your time.':'Bought something? (Of course you did.)'}</p>
+  <label class="oldread" style="margin:0 0 14px;${S.backfill?'border-color:var(--teal);border-style:solid':''}"><input type="checkbox" id="backfill" ${S.backfill?'checked':''}><span><b>Catch-up mode</b>: I’m logging books I’ve owned for a while. They won’t count as new purchases or heal the Backlog Boss. Turn it off when you’re back to logging new hauls.</span></label>
   <div class="addgrid">
    <button class="bigbtn" style="--c:var(--sun)" id="livescan"><b>Scan the barcode</b><span>Point your camera at the ISBN on the back</span></button>
    <label class="bigbtn" style="--c:var(--pink)"><input type="file" accept="image/*" capture="environment" id="photoscan" hidden><b>Photo of the barcode</b><span>If live scanning is being difficult</span></label>
@@ -400,12 +401,13 @@ function openItem(id,draft){
   $('#fsave').onclick=async()=>{const c=collect();if(!c.title){toast('It needs a title');return}
     if(c.read==='Read'&&readCount(c)<ownedList(c).length)c.readVols=fmtVols(new Set(ownedList(c)));syncStatus(c);
     const before=isNew?new Set():readSet(it);const after=readSet(c);const newly=[...after].filter(v=>!before.has(v)).sort((a,b)=>a-b);
-    if(isNew){c.id=c.kind[0]+'-'+norm(c.title).slice(0,50)+'-'+Date.now().toString(36);c.added=today();c.owned=ownedList(c).length}
+    if(isNew){const twin=findTwin(c);if(twin&&!(await askDupe(twin)))return}
+    if(isNew){c.id=c.kind[0]+'-'+norm(c.title).slice(0,50)+'-'+Date.now().toString(36);c.added=S.backfill?'':today();c.owned=ownedList(c).length}
     const old=$('#oldread')&&$('#oldread').checked;let catchup=isNew||old;if(!catchup&&newly.length>=4){closeSheet();catchup=await askCatchup(newly.length)}
     await rated(c,isNew?null:it);await saveItem(c);closeSheet();render();toast(isNew?'Added to the hoard':'Saved');
-    if(isNew)await logEvent({t:'buy',n:ownedList(c).length,id:c.id});
+    if(isNew)await acquired(ownedList(c).length,c.id);
     if(newly.length)await logRead(c,newly,{catchup,before:before.size});};
-  const nv=$('#nextvol');if(nv)nv.onclick=async()=>{const c=collect();const v=parseVols(c.vols);const n=Math.max(0,...v)+1;v.add(n);c.vols=fmtVols(v);if(c.out&&c.out<n)c.out=n;await saveItem(c);closeSheet();render();toast('Vol '+n+' shelved · the Backlog Boss heals 1 HP');await logEvent({t:'buy',n:1,id:c.id})};
+  const nv=$('#nextvol');if(nv)nv.onclick=async()=>{const c=collect();const v=parseVols(c.vols);const n=Math.max(0,...v)+1;v.add(n);c.vols=fmtVols(v);if(c.out&&c.out<n)c.out=n;await saveItem(c);closeSheet();render();toast('Vol '+n+' shelved'+(S.backfill?'':' · the Backlog Boss heals 1 HP'));await acquired(1,c.id)};
   const del=$('#fdel');if(del)del.onclick=()=>{del.textContent='Tap again to remove';del.onclick=async()=>{await deleteItem(it.id);closeSheet();render();toast('Removed')}};
   $('#cvup').onchange=async e=>{const f=e.target.files[0];if(!f)return;cur.coverData=await shrinkToDataURL(f,360);toast('Photo set. Save to keep it.');const img=document.querySelector('.det-top .cv');if(img)img.outerHTML=cover({...cur},true)};
 }
@@ -454,7 +456,7 @@ async function identify(isbn){
   const match=vol&&[...items.values()].find(x=>x.kind==='manga'&&norm(x.title)===norm(series));
   if(match){const v=parseVols(match.vols);if(v.has(vol)){say(`You already have ${match.title} vol ${vol}. Duplicate goblin alert!`);return openItem(match.id)}
     const box=$('#addmsg');box.textContent='';const p=document.createElement('p');p.textContent=`Looks like ${match.title} vol ${vol}.`;const b=document.createElement('button');b.className='btn sun';b.textContent=`Add vol ${vol} to ${match.title}`;
-    b.onclick=async()=>{v.add(vol);const c={...match,vols:fmtVols(v)};if(c.out&&c.out<vol)c.out=vol;await saveItem(c);toast('Vol '+vol+' shelved · the Backlog Boss heals 1 HP');render();await logEvent({t:'buy',n:1,id:c.id})};box.append(p,b);return}
+    b.onclick=async()=>{v.add(vol);const c={...match,vols:fmtVols(v)};if(c.out&&c.out<vol)c.out=vol;await saveItem(c);toast('Vol '+vol+' shelved'+(S.backfill?'':' · the Backlog Boss heals 1 HP'));render();await acquired(1,c.id)};box.append(p,b);return}
   say('Found it. Check the details, then save.');
   openItem(null,{...blank({isbn}),lang:/^9784/.test(isbn)?'ja':'',title:kind==='manga'&&vol?series:info.title,author:info.author,publisher:info.publisher,kind,vols:vol?String(vol):'1',pages:info.pages,blurb:info.blurb,coverUrl:safeUrl(info.cover)});
 }
@@ -579,6 +581,11 @@ async function afterLog(){
 async function logRead(it,vols,{catchup=false,before=0}={}){if(!vols.length)return;await ensureGame();const finished=unreadCount(it)===0;G.log.push({t:'read',d:today(),n:vols.length,vols,catchup,finished,readBefore:before,...snap(it)});
   if(!catchup)toast(`+${vols.length*10} XP · Backlog Boss −${vols.length} HP`);await afterLog();
   const cur=items.get(it.id);if(finished&&!catchup&&cur&&!cur.rating){const go=()=>rateSheet(it.id);const pc=$('#pclose');if(pc){const o=pc.onclick;pc.onclick=()=>{o();go()}}else go()}}
+function findTwin(c){const base=t=>norm(String(t).replace(/\(.*?\)/g,'').replace(/(,?\s*(vol\.?|volume)\s*\d+.*|\s+\d+)$/i,''));const k=base(c.title);if(!k)return null;
+  return [...items.values()].find(x=>(c.isbn&&x.isbn===c.isbn)||(base(x.title)===k&&x.format===c.format&&(x.lang||'')===(c.lang||'')))}
+function askDupe(t){return new Promise(res=>{const html=`<div class="party" id="dupe"><div class="pcard" style="text-align:left"><h2 style="font-size:24px">Déjà vu?</h2><p>You already have <b>${esc(t.title)}</b>${t.kind==='manga'&&ownedList(t).length>1?' (vols '+esc(t.vols)+')':''}. If this is another volume, add it to that entry instead.</p><div class="row"><button class="btn pink" id="dopen">Open the existing one</button><button class="btn ghost" id="dadd">Add anyway</button></div></div></div>`;
+  const d=document.createElement('div');d.innerHTML=html;document.body.append(d.firstElementChild);$('#dopen').onclick=()=>{$('#dupe').remove();closeSheet();openItem(t.id);res(false)};$('#dadd').onclick=()=>{$('#dupe').remove();res(true)}})}
+async function acquired(n,id){await ensureGame();if(S.backfill){G.startUnread+=n;await saveGame()}else await logEvent({t:'buy',n,id})}
 async function logEvent(e){await ensureGame();G.log.push({d:today(),...e});await afterLog()}
 function celebrate(list,lvl){
   const conf=Array.from({length:24},(_,i)=>`<i style="left:${(i*37)%100}%;background:${PAL[i%PAL.length]};animation-delay:${(i%8)*.08}s"></i>`).join('');
@@ -697,6 +704,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('vault'))S.vaultOpen=e.target.open},true);
 document.addEventListener('change',async e=>{
   const id=e.target.id;
+  if(id==='backfill'){S.backfill=e.target.checked;await setMeta('backfill',S.backfill);render();return}
   if(id==='photoscan'){const f=e.target.files[0];if(!f)return;const m=$('#addmsg');m.textContent='Reading the barcode…';try{identify(await decodePhoto(f))}catch(err){m.textContent='Couldn’t read the barcode. Try a closer, sharper photo, or type the ISBN.'}}
   if(id==='restore'||id==='restoreFirst'){const f=e.target.files[0];if(!f)return;if(items.size&&id==='restore'){openSheet(`<button class="x" id="sx" aria-label="Close">×</button><h2 style="font-size:24px">Restore this backup?</h2><p><b>Replace</b> wipes this phone’s library and loads the file. <b>Merge</b> adds the file’s books and overwrites any with the same entry.</p><div class="row"><button class="btn pink" id="rrep">Replace</button><button class="btn ghost" id="rmer">Merge</button></div>`);$('#sx').onclick=closeSheet;$('#rrep').onclick=()=>{closeSheet();restore(f,true)};$('#rmer').onclick=()=>{closeSheet();restore(f,false)}}else restore(f,false)}
 });
@@ -708,7 +716,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(vi
   try{idb=await openDB();const [it,w]=await Promise.all([getAll('items'),getAll('wish')]);items=new Map(it.map(x=>[x.id,x]));wish=new Map(w.map(x=>[x.id,x]));lastBackup=await getMeta('lastBackup')||null}
   catch(e){$('#view').innerHTML='<div class="wrap"><h1>The goblin can’t open its storage.</h1><p>This browser is blocking on-device storage (private mode does this). Open the app in a normal Chrome tab.</p></div>';return}
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-  G=await getMeta('game')||null;if(items.size){await normalizeAll();if(!G){G=newGame();await saveGame()}}
+  G=await getMeta('game')||null;S.backfill=!!(await getMeta('backfill'));if(items.size){await normalizeAll();if(!G){G=newGame();await saveGame()}}
   render();
   if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 })();
