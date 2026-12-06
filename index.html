@@ -252,7 +252,7 @@ function hubView(){
   <section class="panel"><h2>Keep it safe</h2>
    <p class="small ${daysSince===null||daysSince>14?'':'mute'}" style="${daysSince===null||daysSince>14?'color:var(--pink);font-weight:800':''}">${daysSince===null?'No backup yet. Your library only lives on this phone, so make one.':daysSince===0?'Backed up today.':`Last backup ${daysSince} day${daysSince===1?'':'s'} ago.`}</p>
    <div class="row"><button class="btn pink" id="backup">Download backup</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore<input type="file" accept=".json,application/json" id="restore" hidden></label><button class="btn ghost" id="csv">Copy as CSV</button></div>
-   <p class="small mute">Back up after big changes, and before switching phones: restore the file on the new phone and everything moves over.</p></section>
+   <p class="small mute">App version 10 · Back up after big changes, and before switching phones: restore the file on the new phone and everything moves over.</p></section>
   </div>`;
 }
 
@@ -687,7 +687,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(vi
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
   G=await getMeta('game')||null;if(items.size){await normalizeAll();if(!G){G=newGame();await saveGame()}}
   render();
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 })();
 }</script>
 </body></html>
