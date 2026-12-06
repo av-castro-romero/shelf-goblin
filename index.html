@@ -101,6 +101,26 @@ body.fatebg{background:#2b1838;color:#fbeef7}
 .scanbox video{width:100%;height:100%;object-fit:cover}
 .scanbox::after{content:"";position:absolute;left:10%;right:10%;top:45%;height:3px;background:var(--pink);box-shadow:0 0 12px var(--pink);animation:scan 1.6s ease-in-out infinite alternate}
 @keyframes scan{from{top:30%}to{top:65%}}
+.tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important}.tab{font-size:11px}
+.bosscard{background:#2b1838;color:#fbeef7;border-radius:22px;padding:16px;margin-bottom:14px;border:0;width:100%;text-align:left;display:block}
+.bossbtn{display:block;width:100%;border:0;background:none;padding:0;text-align:left;color:inherit}.bosssvg{width:96px;flex:none}.hp{height:14px;background:#4a2f63;border-radius:7px;overflow:hidden;margin-top:8px}.hp i{display:block;height:100%;background:linear-gradient(90deg,#e94f64,#ff8a3d);border-radius:7px}
+.xpbar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}.xpbar.sm{height:8px;margin:6px 0 2px}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#9bd35a);border-radius:6px}
+.lvcard .gob{width:84px;height:84px;flex:none}.pill{background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+.quest{border-top:2px solid var(--line);padding:10px 0}.quest.ok b{color:var(--teal)}
+.bingo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:10px 0}
+.bcell{aspect-ratio:1;border:2px solid var(--line);background:var(--bg);border-radius:10px;font-size:10.5px;line-height:1.1;font-weight:700;padding:3px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center}
+.bcell.on{background:var(--pink);border-color:var(--pink);color:#2b1838}.bcell.free{background:var(--sun);border-color:var(--sun);color:#2b1838}
+.achs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ach{border:2px dashed var(--line);border-radius:14px;padding:8px 10px;opacity:.6}.ach.on{border-style:solid;border-color:var(--sun);background:color-mix(in srgb,var(--sun) 25%,transparent);opacity:1}
+.ach b{display:block;font-size:14px;line-height:1.2}.ach span{font-size:12px;color:var(--mute)}
+.vstrip{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}.vstrip button{min-width:38px;height:38px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:14px}.vstrip button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.qr{margin-top:4px;border:0;border-radius:999px;background:var(--teal);color:#fff;font-weight:800;font-size:12px;padding:5px 8px;min-height:32px;width:100%}
+.party{position:fixed;inset:0;z-index:80;background:rgba(20,8,30,.6);display:grid;place-items:center;padding:20px;overflow:hidden}
+.pcard{background:var(--bg);color:var(--ink);border-radius:28px;padding:20px;max-width:380px;width:100%;text-align:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}.pcard .gob{width:90px;height:90px}
+.prow{display:flex;justify-content:space-between;gap:10px;text-align:left;border-top:2px solid var(--line);margin:0;padding:8px 0}.prow b{color:var(--teal);white-space:nowrap}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 1.6s ease-in forwards}@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.stars10{display:flex;gap:1px;flex-wrap:nowrap}.stars10 button{border:0;background:none;padding:2px;font-size:27px;line-height:1;color:var(--line);flex:1;min-width:0}.stars10 button.on{color:var(--sun)}
+.tagbox{display:flex;flex-wrap:wrap;gap:6px}.tagc{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-weight:700;font-size:13px;min-height:34px}.tagc.on{background:var(--pink);border-color:var(--pink);color:#2b1838}
 </style></head><body>
 <div id="banner" class="banner" hidden></div>
 <main id="view"><div class="wrap"><p class="disp" style="font-size:28px;margin-top:30px">Waking the goblin…</p></div></main>
@@ -108,6 +128,7 @@ body.fatebg{background:#2b1838;color:#fbeef7}
 <button class="tab on" data-v="hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z"/></svg>Hub</button>
 <button class="tab" data-v="shelf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 4v16M10 4v16M15 5l4 15M3 20h18"/></svg>Shelf</button>
 <button class="tab" data-v="add"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></span>Add</button>
+<button class="tab" data-v="quest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Quest</button>
 <button class="tab" data-v="fate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 18h16l-3-9-5 4-5-4zM12 4l1.5 3h-3z"/></svg>Fate</button>
 <button class="tab" data-v="wants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>Wants</button>
 </nav>
@@ -144,7 +165,7 @@ const setMeta=(k,v)=>tx('meta','readwrite',s=>s.put(v,k));
 
 /* ---------- state ---------- */
 let items=new Map(), wish=new Map(), view='hub', installEvt=null, lastBackup=null;
-const S={q:'',kind:'all',read:'all',sort:'az',flag:'',limit:60,fatePool:'unread',fateMode:'blurb',fateOrder:[],fatePick:null,vetoes:0,revealed:false,mood:''};
+const S={tag:'',q:'',kind:'all',read:'all',sort:'az',flag:'',limit:60,fatePool:'unread',fateMode:'blurb',fateOrder:[],fatePick:null,vetoes:0,revealed:false,mood:''};
 
 async function saveItem(it){
   it.owned=it.kind==='manga'?Math.max(parseVols(it.vols).size,/\(/.test(it.vols||'')?(it.owned||1):0):(it.owned||1);
@@ -156,7 +177,7 @@ async function addWish(w){const id='w'+Date.now().toString(36)+Math.random().toS
 
 /* ---------- backup ---------- */
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
-async function backup(){const data={app:'shelf-goblin',version:1,exportedAt:new Date().toISOString(),items:[...items.values()],wish:[...wish.values()]};download(`shelf-goblin-backup-${today()}.json`,JSON.stringify(data),'application/json');lastBackup=today();await setMeta('lastBackup',lastBackup);render();toast('Backup saved to your downloads')}
+async function backup(){const data={app:'shelf-goblin',version:1,exportedAt:new Date().toISOString(),items:[...items.values()],wish:[...wish.values()],game:G};download(`shelf-goblin-backup-${today()}.json`,JSON.stringify(data),'application/json');lastBackup=today();await setMeta('lastBackup',lastBackup);render();toast('Backup saved to your downloads')}
 async function restore(file,replace){
   let data;try{data=JSON.parse(await file.text())}catch(e){toast('That file isn’t a Shelf Goblin backup');return}
   if(!data||!Array.isArray(data.items)){toast('That file isn’t a Shelf Goblin backup');return}
@@ -165,6 +186,8 @@ async function restore(file,replace){
   await tx('items','readwrite',s=>{data.items.forEach(x=>s.put(x))});
   if(Array.isArray(data.wish))await tx('wish','readwrite',s=>{data.wish.filter(w=>w&&w.id).forEach(w=>s.put(w))});
   data.items.forEach(x=>items.set(x.id,x));(data.wish||[]).forEach(w=>w&&w.id&&wish.set(w.id,w));
+  await normalizeAll();
+  if(data.game&&data.game.log&&(replace||!G||!G.log.length)){G=data.game;await saveGame()}else if(!G||!G.log.length){G=newGame();await saveGame()}
   toast(`Loaded ${data.items.length} titles`);view='hub';render();
 }
 function csv(){const cols=['title','kind','format','author','publisher','vols','owned','out','done','read','lgbt','genres','loc','price','rating','notes','isbn'];const q=v=>'"'+String(Array.isArray(v)?v.join(', '):v??'').replace(/"/g,'""')+'"';return [cols.join(',')].concat([...items.values()].map(x=>cols.map(c=>q(x[c])).join(','))).join('\n')}
@@ -181,13 +204,13 @@ function cover(it,big){
 /* ---------- stats ---------- */
 function stats(){
   const a=[...items.values()];const vols=a.reduce((s,x)=>s+(x.owned||0),0);
-  const read=a.filter(x=>x.read==='Read');const readVols=read.reduce((s,x)=>s+(x.owned||0),0);
+  const read=a.filter(x=>x.read==='Read');const readVols=a.reduce((s,x)=>s+readCount(x),0);const vols0=a.reduce((s,x)=>s+ownedList(x).length,0);
   const value=a.reduce((s,x)=>s+(x.owned||0)*(x.price||0),0);
   const lg=a.filter(x=>x.lgbt==='Y').length;
   const complete=a.filter(x=>x.kind==='manga'&&x.out&&x.owned>=x.out&&x.done==='Y').length;
   const gaps=a.filter(x=>missing(x).length).length;
   const count=f=>{const m={};a.forEach(x=>(f(x)||[]).forEach(k=>{if(k)m[k]=(m[k]||0)+1}));return Object.entries(m).sort((p,q)=>q[1]-p[1])};
-  return{a,vols,read,readVols,value,lg,complete,gaps,digital:a.filter(x=>x.format==='digital').length,
+  return{a,vols,vols0,read,readVols,value,lg,complete,gaps,digital:a.filter(x=>x.format==='digital').length,
     kinds:count(x=>[KIND[x.kind]]),genres:count(x=>x.genres),pubs:count(x=>[x.publisher]),locs:count(x=>[x.format==='digital'?'Digital':x.loc||'No shelf yet']),authors:count(x=>[x.author]).slice(0,5)};
 }
 const bars=(list,max=6,col='var(--pink)')=>{const top=list.slice(0,max);const m=top[0]?top[0][1]:1;return top.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${v/m*100}%;background:${col}"></i><b>${v}</b></div>`).join('')};
@@ -202,18 +225,19 @@ function emptyView(){return `<div class="wrap"><div class="hero">${goblin()}<div
 
 function hubView(){
   if(!items.size)return emptyView();
-  const s=stats();const reading=s.a.filter(x=>x.read==='Reading');const unreadVols=s.vols-s.readVols;
+  const s=stats();const reading=s.a.filter(x=>x.read==='Reading');const unreadVols=totalUnread();
   const daysSince=lastBackup?Math.round((Date.now()-new Date(lastBackup))/864e5):null;
   return `<div class="wrap">
   <div class="hero">${goblin()}<div><p class="small mute" style="margin:0">Shelf Goblin reports</p><h1>${s.a.length.toLocaleString()} titles, ${s.vols.toLocaleString()} volumes.</h1><p class="quip">${esc(QUIPS[new Date().getDate()%QUIPS.length])}</p></div></div>
   ${installEvt?`<div class="panel" style="background:var(--sun);color:#2b1838;border-color:var(--sun)"><b>Put the goblin on your home screen</b><p class="small" style="margin:4px 0 10px">Then it opens like an app and works offline.</p><button class="btn" id="install">Install</button></div>`:''}
   <div class="tiles">
    <div class="tile" style="--c:var(--pink)"><b>${money(s.value)}</b><span>at cover price</span></div>
-   <div class="tile" style="--c:var(--sun)"><b>${Math.round(s.readVols/Math.max(1,s.vols)*100)}%</b><span>of volumes read</span></div>
+   <div class="tile" style="--c:var(--sun)"><b>${Math.round(s.readVols/Math.max(1,s.vols0)*100)}%</b><span>of volumes read</span></div>
    <div class="tile" style="--c:var(--teal)"><b>${Math.round(s.lg/Math.max(1,s.a.length)*100)}%</b><span>LGBTQ+ titles</span></div>
    <div class="tile" style="--c:var(--vio)"><b>${s.complete}</b><span>complete sets</span></div></div>
+  <button class="bossbtn" data-go="quest">${bossCard(true,`<span class="small" style="display:block;margin-top:8px;opacity:.85">Lv ${level(xpOf()).L} ${esc(level(xpOf()).title)} · 🔥 ${streak()}-day streak · tap for quests &amp; bingo →</span>`)}</button>
   <section class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Currently reading</h2><button class="btn ghost" data-go="fate">Let fate pick</button></div>
-   ${reading.length?`<div class="mini" style="margin-top:12px">${reading.map(x=>`<button class="cardb" data-id="${esc(x.id)}">${cover(x)}<span>${esc(x.title)}</span></button>`).join('')}</div>`:`<p class="mute">Nothing on the go. Suspicious. Mark something as “Reading” or ask Fate.</p>`}</section>
+   ${reading.length?`<div class="mini" style="margin-top:12px">${reading.map(x=>{const nv=nextUnread(x);return `<div style="flex:none;width:96px"><button class="cardb" data-id="${esc(x.id)}" style="width:96px">${cover(x)}<span>${esc(x.title)}</span>${ownedList(x).length>1?`<em>${readCount(x)}/${ownedList(x).length} read</em>`:''}</button>${nv!==undefined?`<button class="qr" data-qr="${esc(x.id)}">${ownedList(x).length>1?'Read vol '+nv:'Finished it'} ✓</button>`:''}</div>`}).join('')}</div>`:`<p class="mute">Nothing on the go. Suspicious. Mark something as “Reading” or ask Fate.</p>`}</section>
   <section class="panel"><h2>The numbers</h2><div class="facts">
    <p><b>${unreadVols.toLocaleString()}</b> unread volumes. At one a week that’s <b>${(unreadVols/52).toFixed(1)} years</b>. Buy accordingly.</p>
    <p><b>${s.digital}</b> digital ${s.digital===1?'title':'titles'}, living in the cloud where the goblin can’t dust them.</p>
@@ -223,6 +247,7 @@ function hubView(){
    <h3 class="sub">Most-hoarded authors</h3>${bars(s.authors,5,'var(--sun)')}
    <h3 class="sub">Publishers</h3>${bars(s.pubs,6,'var(--vio)')}
    <h3 class="sub">Which shelf</h3>${bars(s.locs,9,'var(--teal)')}</section>
+  ${ratingsPanel()}
   ${coverPanel()}
   <section class="panel"><h2>Keep it safe</h2>
    <p class="small ${daysSince===null||daysSince>14?'':'mute'}" style="${daysSince===null||daysSince>14?'color:var(--pink);font-weight:800':''}">${daysSince===null?'No backup yet. Your library only lives on this phone, so make one.':daysSince===0?'Backed up today.':`Last backup ${daysSince} day${daysSince===1?'':'s'} ago.`}</p>
@@ -235,8 +260,9 @@ function shelfList(){
   let a=[...items.values()];const q=norm(S.q);
   if(S.kind!=='all')a=a.filter(x=>x.kind===S.kind);
   if(S.read!=='all')a=a.filter(x=>x.read===S.read);
-  const F={gaps:x=>missing(x).length,noloc:x=>!x.loc&&x.format!=='digital',lgbt:x=>x.lgbt==='Y',fav:x=>(x.rating||0)>=4,digital:x=>x.format==='digital',physical:x=>x.format!=='digital'};
+  const F={gaps:x=>missing(x).length,noloc:x=>!x.loc&&x.format!=='digital',lgbt:x=>x.lgbt==='Y',fav:x=>(x.rating||0)>=8,rated:x=>!!x.rating,digital:x=>x.format==='digital',physical:x=>x.format!=='digital'};
   if(F[S.flag])a=a.filter(F[S.flag]);
+  if(S.tag)a=a.filter(x=>(x.tags||[]).includes(S.tag));
   if(q)a=a.filter(x=>norm(x.title).includes(q)||norm(x.author).includes(q)||(x.genres||[]).some(g=>norm(g).includes(q)));
   const k=t=>String(t).toLowerCase().replace(/^(the|a)\s+/,'');
   const so={az:(p,r)=>k(p.title).localeCompare(k(r.title)),added:(p,r)=>String(r.added||'').localeCompare(String(p.added||'')),vols:(p,r)=>(r.owned||0)-(p.owned||0),rating:(p,r)=>(r.rating||0)-(p.rating||0)};
@@ -249,10 +275,11 @@ function shelfView(){
   <input id="q" type="search" placeholder="Search titles, authors, genres…" value="${esc(S.q)}" aria-label="Search">
   <div class="chips" style="margin-top:10px">${chip('kind','all','Everything')}${chip('kind','manga','Manga')}${chip('kind','book','Books')}${chip('kind','gn','Graphic novels')}</div>
   <div class="chips">${chip('read','all','Any status')}${READS.map(r=>chip('read',r,r)).join('')}</div>
-  <div class="chips">${chip('flag','','No extras')}${chip('flag','gaps','Has gaps')}${chip('flag','noloc','No shelf yet')}${chip('flag','lgbt','LGBTQ+')}${chip('flag','fav','Rated 4+')}${chip('flag','digital','Digital')}${chip('flag','physical','Physical')}
+  <div class="chips">${chip('flag','','No extras')}${chip('flag','gaps','Has gaps')}${chip('flag','noloc','No shelf yet')}${chip('flag','lgbt','LGBTQ+')}${chip('flag','fav','Rated 8+')}${chip('flag','rated','Rated')}${chip('flag','digital','Digital')}${chip('flag','physical','Physical')}
    <select id="sort" aria-label="Sort" style="width:auto;min-height:38px;padding:6px 10px;border-radius:999px"><option value="az">A–Z</option><option value="added">Newest added</option><option value="vols">Most volumes</option><option value="rating">Highest rated</option></select></div>
+  ${usedTags().length?`<div class="chips">${chip('tag','','Any tag')}${usedTags().map(([t,n])=>`<button class="chip${S.tag===t?' on':''}" data-set="tag" data-val="${esc(t)}">${esc(t)} · ${n}</button>`).join('')}</div>`:''}
   <p class="small mute">${list.length} ${list.length===1?'title':'titles'}</p>
-  <div class="cards">${show.map(x=>`<button class="cardb" data-id="${esc(x.id)}">${cover(x)}<span>${esc(x.title)}</span><em>${x.read==='Read'?'✓ read':x.read==='Reading'?'reading':x.read==='DNF'?'DNF':''}${missing(x).length?' · '+missing(x).length+' missing':''}</em></button>`).join('')}</div>
+  <div class="cards">${show.map(x=>`<button class="cardb" data-id="${esc(x.id)}">${cover(x)}<span>${esc(x.title)}</span><em>${x.read==='Read'?'✓ read':x.read==='Reading'?(ownedList(x).length>1?readCount(x)+'/'+ownedList(x).length+' read':'reading'):x.read==='DNF'?'DNF':''}${x.rating?' · ★'+x.rating:''}${missing(x).length?' · '+missing(x).length+' missing':''}</em></button>`).join('')}</div>
   ${list.length>S.limit?`<p style="text-align:center"><button class="btn ghost" id="more">Show more</button></p>`:''}
   ${!list.length?`<p class="mute">Nothing matches. The goblin checked under the couch too.</p>`:''}</div>`;
 }
@@ -319,12 +346,12 @@ function moodPicks(m){
   return top.length?`<div class="mini">${top.map(o=>`<button class="cardb" data-id="${esc(o.x.id)}">${cover(o.x)}<span>${esc(o.x.title)}</span></button>`).join('')}</div>`:'<p class="mute">Nothing unread fits. You’ve been busy.</p>';
 }
 function tastePrompt(){
-  const s=stats();const loved=s.a.filter(x=>(x.rating||0)>=4).map(x=>x.title);const readT=s.a.filter(x=>x.read==='Read').map(x=>x.title);
+  const s=stats();const loved=s.a.filter(x=>(x.rating||0)>=8).map(x=>x.title+' ('+x.rating+'/10'+((x.tags||[]).length?', '+x.tags.join(', '):'')+')');const readT=s.a.filter(x=>x.read==='Read').map(x=>x.title);
   return `Recommend 6 manga, light novels, novels or graphic novels I don't already own. Explain each pick in one playful sentence tied to my library.
 
 My top genres: ${s.genres.slice(0,8).map(g=>g[0]).join(', ')}. About ${Math.round(s.lg/Math.max(1,s.a.length)*100)}% of what I own is LGBTQ+ (mostly BL and danmei).
 Most-owned authors: ${s.authors.map(a=>a[0]).join(', ')}.
-Rated 4+ stars: ${loved.join('; ')||'none yet'}.
+Rated 8+ out of 10: ${loved.join('; ')||'none yet'}.
 Read: ${readT.slice(0,80).join('; ')}.
 Everything I own (don't recommend these): ${s.a.map(x=>x.title).join('; ')}.`;
 }
@@ -339,8 +366,9 @@ function openItem(id,draft){
    <div><h2 style="font-size:24px">${esc(it.title)||'New book'}</h2><p class="mute" style="margin:4px 0">${esc(it.author)}</p><p class="small mute" style="margin:0">${esc(it.publisher)}${it.isbn?' · ISBN '+esc(it.isbn):''}</p>
    ${m.length?`<p class="small" style="color:var(--pink);font-weight:800">Missing vols ${esc(fmtVols(new Set(m)))}</p>`:''}
    ${!isNew&&it.kind==='manga'?`<button class="btn sun" id="nextvol" style="margin-top:6px">I bought vol ${Math.max(0,...parseVols(it.vols))+1}</button>`:''}</div></div>
+  ${ownedList(it).length>1?`<label>Volumes read <span class="mute">(tap to toggle)</span></label><div class="vstrip" id="vstrip">${ownedList(it).map(v=>`<button data-rv="${v}" class="${readSet(it).has(v)?'on':''}">${v}</button>`).join('')}</div><div class="row" style="gap:6px"><button class="chip" id="rvnext">+ next vol</button><button class="chip" id="rvall">All read</button><button class="chip" id="rvnone">None</button></div>`:''}
   <label>Read status</label><div class="chips">${READS.map(r=>`<button class="chip${it.read===r?' on':''}" data-rs="${r}">${r}</button>`).join('')}</div>
-  <label>Your rating</label><div class="stars">${[1,2,3,4,5].map(n=>`<button data-star="${n}" class="${(it.rating||0)>=n?'on':''}" aria-label="${n} stars">★</button>`).join('')}</div>
+  ${rateBlock(it)}
   <div class="grid2"><div><label for="f-title">Title</label><input id="f-title" value="${esc(it.title)}"></div><div><label for="f-author">Author</label><input id="f-author" value="${esc(it.author)}"></div></div>
   <div class="grid2"><div><label for="f-kind">Type</label><select id="f-kind">${Object.entries(KIND).map(([k,v])=>`<option value="${k}" ${it.kind===k?'selected':''}>${v}</option>`).join('')}</select></div><div><label for="f-format">Format</label><select id="f-format"><option value="physical" ${it.format!=='digital'?'selected':''}>Physical</option><option value="digital" ${it.format==='digital'?'selected':''}>Digital</option></select></div></div>
   <div class="grid2"><div><label for="f-vols">Volumes owned</label><input id="f-vols" value="${esc(it.vols)}" placeholder="1-5, 7"></div><div><label for="f-out">Volumes out in English</label><input id="f-out" type="number" inputmode="numeric" value="${it.out??''}"></div></div>
@@ -353,11 +381,24 @@ function openItem(id,draft){
   <div class="row" style="margin-top:14px"><button class="btn pink" id="fsave">${isNew?'Add to library':'Save changes'}</button>${isNew?'':'<button class="btn ghost" id="fdel">Remove</button>'}</div>`);
   let cur={...it};
   $('#sx').onclick=closeSheet;
-  document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{cur.read=b.dataset.rs;document.querySelectorAll('[data-rs]').forEach(x=>x.classList.toggle('on',x===b))});
-  document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{const n=+b.dataset.star;cur.rating=cur.rating===n?null:n;document.querySelectorAll('[data-star]').forEach(x=>x.classList.toggle('on',(cur.rating||0)>=+x.dataset.star))});
-  const collect=()=>({...cur,title:$('#f-title').value.trim(),author:$('#f-author').value.trim(),kind:$('#f-kind').value,format:$('#f-format').value,publisher:$('#f-pub').value.trim(),vols:$('#f-vols').value.trim()||'1',out:$('#f-out').value?+$('#f-out').value:null,done:$('#f-done').value,lgbt:$('#f-lgbt').value,genres:$('#f-genres').value.split(',').map(s=>s.trim()).filter(Boolean),loc:$('#f-loc').value.trim(),price:$('#f-price').value?+$('#f-price').value:null,notes:$('#f-notes').value.trim(),blurb:$('#f-blurb').value.trim()});
-  $('#fsave').onclick=async()=>{const c=collect();if(!c.title){toast('It needs a title');return}if(isNew){c.id=c.kind[0]+'-'+norm(c.title).slice(0,50)+'-'+Date.now().toString(36);c.added=today();c.owned=1}await saveItem(c);closeSheet();render();toast(isNew?'Added to the hoard':'Saved')};
-  const nv=$('#nextvol');if(nv)nv.onclick=async()=>{const c=collect();const v=parseVols(c.vols);const n=Math.max(0,...v)+1;v.add(n);c.vols=fmtVols(v);if(c.out&&c.out<n)c.out=n;await saveItem(c);closeSheet();render();toast('Vol '+n+' shelved')};
+  const paint=()=>{const r=readSet(cur);document.querySelectorAll('[data-rv]').forEach(x=>x.classList.toggle('on',r.has(+x.dataset.rv)));document.querySelectorAll('[data-rs]').forEach(x=>x.classList.toggle('on',x.dataset.rs===cur.read))};
+  const setRead=r=>{cur.readVols=fmtVols(r);syncStatus(cur);paint()};
+  document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const r=readSet(cur);const v=+b.dataset.rv;r.has(v)?r.delete(v):r.add(v);setRead(r)});
+  if($('#rvnext'))$('#rvnext').onclick=()=>{const v=nextUnread(cur);if(v!==undefined){const r=readSet(cur);r.add(v);setRead(r)}};
+  if($('#rvall'))$('#rvall').onclick=()=>setRead(new Set(ownedList(cur)));
+  if($('#rvnone'))$('#rvnone').onclick=()=>setRead(new Set());
+  document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{cur.read=b.dataset.rs;if(cur.read==='Read')cur.readVols=fmtVols(new Set(ownedList(cur)));if(cur.read==='Unread')cur.readVols='';paint()});
+  wireRate(cur,paint);
+  const collect=()=>({...cur,title:$('#f-title').value.trim(),author:$('#f-author').value.trim(),kind:$('#f-kind').value,format:$('#f-format').value,publisher:$('#f-pub').value.trim(),vols:$('#f-vols').value.trim()||'1',out:$('#f-out').value?+$('#f-out').value:null,done:$('#f-done').value,lgbt:$('#f-lgbt').value,genres:$('#f-genres').value.split(',').map(s=>s.trim()).filter(Boolean),loc:$('#f-loc').value.trim(),price:$('#f-price').value?+$('#f-price').value:null,notes:$('#f-notes').value.trim(),blurb:$('#f-blurb').value.trim(),review:$('#f-review').value.trim()});
+  $('#fsave').onclick=async()=>{const c=collect();if(!c.title){toast('It needs a title');return}
+    if(c.read==='Read'&&readCount(c)<ownedList(c).length)c.readVols=fmtVols(new Set(ownedList(c)));syncStatus(c);
+    const before=isNew?new Set():readSet(it);const after=readSet(c);const newly=[...after].filter(v=>!before.has(v)).sort((a,b)=>a-b);
+    if(isNew){c.id=c.kind[0]+'-'+norm(c.title).slice(0,50)+'-'+Date.now().toString(36);c.added=today();c.owned=ownedList(c).length}
+    let catchup=isNew;if(!isNew&&newly.length>=4){closeSheet();catchup=await askCatchup(newly.length)}
+    await rated(c,isNew?null:it);await saveItem(c);closeSheet();render();toast(isNew?'Added to the hoard':'Saved');
+    if(isNew)await logEvent({t:'buy',n:ownedList(c).length,id:c.id});
+    if(newly.length)await logRead(c,newly,{catchup,before:before.size});};
+  const nv=$('#nextvol');if(nv)nv.onclick=async()=>{const c=collect();const v=parseVols(c.vols);const n=Math.max(0,...v)+1;v.add(n);c.vols=fmtVols(v);if(c.out&&c.out<n)c.out=n;await saveItem(c);closeSheet();render();toast('Vol '+n+' shelved · the Backlog Boss heals 1 HP');await logEvent({t:'buy',n:1,id:c.id})};
   const del=$('#fdel');if(del)del.onclick=()=>{del.textContent='Tap again to remove';del.onclick=async()=>{await deleteItem(it.id);closeSheet();render();toast('Removed')}};
   $('#cvup').onchange=async e=>{const f=e.target.files[0];if(!f)return;cur.coverData=await shrinkToDataURL(f,360);toast('Photo set. Save to keep it.');const img=document.querySelector('.det-top .cv');if(img)img.outerHTML=cover({...cur},true)};
 }
@@ -403,11 +444,170 @@ async function identify(isbn){
   const match=vol&&[...items.values()].find(x=>x.kind==='manga'&&norm(x.title)===norm(series));
   if(match){const v=parseVols(match.vols);if(v.has(vol)){say(`You already have ${match.title} vol ${vol}. Duplicate goblin alert!`);return openItem(match.id)}
     const box=$('#addmsg');box.textContent='';const p=document.createElement('p');p.textContent=`Looks like ${match.title} vol ${vol}.`;const b=document.createElement('button');b.className='btn sun';b.textContent=`Add vol ${vol} to ${match.title}`;
-    b.onclick=async()=>{v.add(vol);const c={...match,vols:fmtVols(v)};if(c.out&&c.out<vol)c.out=vol;await saveItem(c);toast('Vol '+vol+' shelved');render()};box.append(p,b);return}
+    b.onclick=async()=>{v.add(vol);const c={...match,vols:fmtVols(v)};if(c.out&&c.out<vol)c.out=vol;await saveItem(c);toast('Vol '+vol+' shelved · the Backlog Boss heals 1 HP');render();await logEvent({t:'buy',n:1,id:c.id})};box.append(p,b);return}
   say('Found it. Check the details, then save.');
   openItem(null,{...blank({isbn}),title:kind==='manga'&&vol?series:info.title,author:info.author,publisher:info.publisher,kind,vols:vol?String(vol):'1',pages:info.pages,blurb:info.blurb,coverUrl:safeUrl(info.cover)});
 }
 const blank=({isbn}={})=>({id:'',kind:'manga',format:'physical',title:'',author:'',publisher:'',vols:'1',owned:1,out:null,done:'?',read:'Unread',lgbt:'?',genres:[],loc:'',price:null,rating:null,notes:'',isbn:isbn||'',pages:null,blurb:''});
+
+/* ---------- ratings + tags ---------- */
+const TAGS=['Would re-read','Keeper','Would recommend','Would NOT recommend','Meh','DNF','Comfort read','Fluffy','Made me cry','Angsty','Funny','Slow burn','Spicy','Explicit scenes','Gorgeous art','Hidden gem','Overhyped','Plot twist!','Found family','Brain rot (affectionate)'];
+const allTags=()=>{const set=new Set(TAGS);items.forEach(x=>(x.tags||[]).forEach(t=>set.add(t)));return[...set]};
+const usedTags=()=>{const m={};items.forEach(x=>(x.tags||[]).forEach(t=>m[t]=(m[t]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+function rateBlock(it){const r=it.rating||0;const tg=new Set(it.tags||[]);
+  return `<label>Your rating <span class="mute" id="rlab">${r?r+' / 10':'not rated'}</span></label><div class="stars10">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-star="${n}" class="${r>=n?'on':''}" aria-label="${n} out of 10">★</button>`).join('')}</div>
+  <label>Tags</label><div class="tagbox">${allTags().map(t=>`<button class="tagc${tg.has(t)?' on':''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  <div class="row" style="gap:6px;margin-top:6px"><input id="newtag" placeholder="Make your own tag" style="flex:1"><button class="chip" id="addtag">Add</button></div>
+  <label for="f-review">One-line review (optional)</label><input id="f-review" value="${esc(it.review||'')}" placeholder="e.g. emotionally destroyed, 10/10 would cry again">`}
+function wireRate(cur,paint){
+  const lab=()=>{const l=$('#rlab');if(l)l.textContent=cur.rating?cur.rating+' / 10':'not rated'};
+  document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{const n=+b.dataset.star;cur.rating=cur.rating===n?null:n;document.querySelectorAll('[data-star]').forEach(x=>x.classList.toggle('on',(cur.rating||0)>=+x.dataset.star));lab()});
+  const wireTag=b=>b.onclick=()=>{const t=b.dataset.tag;const tg=new Set(cur.tags||[]);tg.has(t)?tg.delete(t):tg.add(t);cur.tags=[...tg];b.classList.toggle('on',tg.has(t));if(t==='DNF'&&paint){cur.read=tg.has(t)?'DNF':(readCount(cur)?'Reading':'Unread');paint()}};
+  document.querySelectorAll('[data-tag]').forEach(wireTag);
+  $('#addtag').onclick=()=>{const v=$('#newtag').value.trim().slice(0,30);if(!v)return;const tg=new Set(cur.tags||[]);tg.add(v);cur.tags=[...tg];$('#newtag').value='';let b=[...document.querySelectorAll('[data-tag]')].find(x=>x.dataset.tag===v);if(!b){b=document.createElement('button');b.className='tagc';b.dataset.tag=v;b.textContent=v;$('.tagbox').append(b);wireTag(b)}b.classList.add('on')};
+}
+async function rated(c,old){if(c.rating&&!(old&&old.rating)){await ensureGame();G.awards['rate:'+c.id]=G.awards['rate:'+c.id]??5}}
+function rateSheet(id){const it=items.get(id);if(!it)return;const cur={...it};
+  openSheet(`<button class="x" id="sx" aria-label="Close">×</button><p class="small mute" style="margin:0">You finished it!</p><h2 style="font-size:24px">How was ${esc(it.title)}?</h2>${rateBlock(it)}<div class="row" style="margin-top:14px"><button class="btn pink" id="rsave">Save (+5 XP)</button><button class="btn ghost" id="rskip">Later</button></div>`);
+  $('#sx').onclick=closeSheet;$('#rskip').onclick=closeSheet;wireRate(cur,null);
+  $('#rsave').onclick=async()=>{cur.review=$('#f-review').value.trim();await rated(cur,it);await saveItem(cur);closeSheet();await afterLog();render();toast(cur.rating?`Rated ${cur.rating}/10`:'Saved')}}
+
+/* ---------- reading progress ---------- */
+function ownedList(it){const v=[...parseVols(it.vols)].sort((a,b)=>a-b);if(v.length)return v;const n=Math.max(1,it.owned||1);return Array.from({length:n},(_,i)=>i+1)}
+function readSet(it){const own=new Set(ownedList(it));return new Set([...parseVols(it.readVols)].filter(v=>own.has(v)))}
+const readCount=it=>readSet(it).size;
+const unreadCount=it=>Math.max(0,ownedList(it).length-readCount(it));
+const nextUnread=it=>{const r=readSet(it);return ownedList(it).find(v=>!r.has(v))};
+function syncStatus(it){const n=readCount(it),t=ownedList(it).length;if(t&&n>=t)it.read='Read';else if(n>0&&(it.read==='Unread'||it.read==='Read'))it.read='Reading';else if(n===0&&it.read==='Read')it.read='Unread'}
+async function normalizeAll(){const ch=[];items.forEach(it=>{if(it.readVols===undefined){it.readVols=it.read==='Read'?fmtVols(new Set(ownedList(it))):'';ch.push(it)}});if(ch.length)await tx('items','readwrite',s=>{ch.forEach(x=>s.put(x))})}
+const totalUnread=()=>[...items.values()].reduce((s,x)=>s+unreadCount(x),0);
+
+/* ---------- the game ---------- */
+let G=null;
+const dkey=d=>d.toLocaleDateString('en-CA');
+const weekKey=ds=>{const t=new Date(ds+'T12:00');t.setDate(t.getDate()-((t.getDay()+6)%7));return dkey(t)};
+const monthKey=ds=>ds.slice(0,7);
+const rng=seed=>{let a=hash(seed)||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const shuffleBy=(arr,r)=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function clearedShelves(){const m={};items.forEach(x=>{if(x.format==='digital'||!x.loc)return;(m[x.loc]=m[x.loc]||[]).push(x)});return Object.keys(m).filter(k=>m[k].length>=3&&m[k].every(x=>unreadCount(x)===0))}
+function newGame(){return{start:today(),startUnread:totalUnread(),startCleared:clearedShelves(),log:[],awards:{},quests:{},bingo:{}}}
+async function ensureGame(){if(!G){G=newGame();await saveGame()}return G}
+const saveGame=()=>setMeta('game',G);
+function snap(it){return{id:it.id,title:it.title,kind:it.kind,format:it.format||'physical',genres:it.genres||[],loc:it.format==='digital'?'':(it.loc||''),lgbt:it.lgbt,owned:ownedList(it).length,done:it.done,fate:!!it.fatePick,author:it.author||'',gaps:missing(it).length}}
+const LEVELS=['Goblin Hatchling','Shelf Lurker','Spine Sniffer','Page Muncher','Tsundoku Trainee','Volume Vanquisher','Arc Survivor','Saga Slayer','Hoard Whisperer','Archivist Supreme','Goblin Royalty','Mythic Bookwyrm'];
+const lvlNeed=L=>50*L*(L-1);
+function level(xp){let L=1;while(xp>=lvlNeed(L+1))L++;return{L,title:LEVELS[Math.min(L-1,LEVELS.length-1)],from:lvlNeed(L),to:lvlNeed(L+1)}}
+function readLog(){return G?G.log.filter(e=>e.t==='read'&&!e.catchup):[]}
+function bestStreak(){const days=[...new Set(readLog().map(e=>e.d))].sort();let best=0,run=0,prev=null;for(const d of days){const p=new Date(d+'T12:00');p.setDate(p.getDate()-1);run=prev===dkey(p)?run+1:1;best=Math.max(best,run);prev=d}return best}
+function streak(){const days=new Set(readLog().map(e=>e.d));const d=new Date();if(!days.has(today()))d.setDate(d.getDate()-1);let s=0;while(days.has(dkey(d))){s++;d.setDate(d.getDate()-1)}return s}
+function boss(){const bought=G.log.filter(e=>e.t==='buy').reduce((s,e)=>s+e.n,0);const max=Math.max(1,G.startUnread+bought);const hp=Math.min(max,totalUnread());return{hp,max,pct:Math.max(0,(1-hp/max)*100),dealt:readLog().reduce((s,e)=>s+e.n,0),bought}}
+function gstats(){const L=readLog();const fin=L.filter(e=>e.finished);const aw=Object.keys(G.awards);const since=new Date();since.setDate(since.getDate()-30);const s30=dkey(since);
+  return{vols:L.reduce((s,e)=>s+e.n,0),fin,finBig:fin.filter(e=>e.owned>=10).length,oneshots:fin.filter(e=>e.owned===1&&e.kind==='manga').length,novels:fin.filter(e=>e.kind==='book').length,fateFin:fin.filter(e=>e.fate).length,digital:L.filter(e=>e.format==='digital').length,
+   accepts:G.log.filter(e=>e.t==='fate').length,bought:boss().bought,quests:aw.filter(k=>k.startsWith('quest:')).length,lines:aw.filter(k=>k.includes(':line')).length,blackout:aw.some(k=>k.endsWith(':blackout')),
+   best:bestStreak(),genres30:new Set(L.filter(e=>e.d>=s30).flatMap(e=>e.genres)).size,shelfClear:clearedShelves().some(k=>!(G.startCleared||[]).includes(k)),bossPct:boss().pct}}
+const xpOf=()=>readLog().reduce((s,e)=>s+e.n,0)*10+Object.values(G.awards).reduce((a,b)=>a+b,0);
+const ACH=[
+ ['first','First Blood','Log your first volume',s=>s.vols>=1],['v10','Warming Up','Read 10 volumes',s=>s.vols>=10],['v50','Page Turner','Read 50 volumes',s=>s.vols>=50],['v100','Spine Cracker','Read 100 volumes',s=>s.vols>=100],['v250','Unstoppable','Read 250 volumes',s=>s.vols>=250],
+ ['fin1','The End (For Real)','Finish a series of 2+ volumes',s=>s.fin.some(e=>e.owned>=2)],['comp','Completionist','Finish a series of 10+ volumes',s=>s.finBig>=1],['one3','One-Shot Wonder','Finish 3 one-shots',s=>s.oneshots>=3],['nov5','Novel Nerd','Finish 5 novels or light novels',s=>s.novels>=5],
+ ['fate5',"Fate’s Puppet",'Accept 5 Fate picks',s=>s.accepts>=5],['fatefin','Destiny Fulfilled','Finish a Fate pick',s=>s.fateFin>=1],['veto','Commitment Issues','Veto Fate 3 times in a row',()=>S.vetoes>=3],['dig','Cloud Reader','Read something digital',s=>s.digital>=1],
+ ['streak7','On a Roll','7-day reading streak',s=>s.best>=7],['streak30','Habit Goblin','30-day reading streak',s=>s.best>=30],['q5','Errand Goblin','Complete 5 weekly quests',s=>s.quests>=5],['q25','Quest Hoarder','Complete 25 weekly quests',s=>s.quests>=25],
+ ['bingo','BINGO!','Get a bingo line',s=>s.lines>=1],['black','Blackout','Fill a whole bingo card',s=>s.blackout],['tour','Genre Tourist','Read 5 different genres in 30 days',s=>s.genres30>=5],['shelf','Shelf Cleared','Read everything on one shelf',s=>s.shelfClear],
+ ['boss10','Boss Bruiser','Knock 10% off the Backlog Boss',s=>s.bossPct>=10],['boss25','Boss Breaker','Knock 25% off the Backlog Boss',s=>s.bossPct>=25],['boss50','Halfway to Glory','Knock 50% off the Backlog Boss',s=>s.bossPct>=50],['critic','Critic','Rate 10 titles',()=>[...items.values()].filter(x=>x.rating).length>=10],['tagger','Label Maker','Use 8 different tags',()=>usedTags().length>=8],['heal','Feeding the Beast','Buy 10 volumes (the boss thanks you)',s=>s.bought>=10]];
+
+/* weekly quests */
+function genQuests(wk){const r=rng('q'+wk);const pick=a=>a[Math.floor(r()*a.length)];const all=[...items.values()];
+  const started=all.filter(x=>readCount(x)>0&&unreadCount(x)>0),near=started.filter(x=>unreadCount(x)<=2),unread=all.filter(x=>unreadCount(x)>0);
+  const gc={};unread.forEach(x=>(x.genres||[]).forEach(g=>gc[g]=(gc[g]||0)+1));const genres=Object.entries(gc).sort((a,b)=>b[1]-a[1]).slice(0,8).map(g=>g[0]);
+  const locs=[...new Set(unread.filter(x=>x.loc&&x.format!=='digital').map(x=>x.loc))];
+  const pool=[];
+  if(started.length){const it=pick(started);pool.push({k:'next',id:it.id,xp:30,txt:`Read the next volume of ${it.title}`})}
+  if(near.length){const it=pick(near);pool.push({k:'finish',id:it.id,xp:60,txt:`Finish ${it.title}`})}
+  pool.push({k:'fate',xp:30,txt:'Let Fate pick something, and accept it'});
+  if(genres.length){const g=pick(genres);pool.push({k:'genre',g,xp:30,txt:`Read something ${g}`})}
+  if(locs.length){const l=pick(locs);pool.push({k:'shelf',loc:l,xp:30,txt:`Read something from shelf ${l.split(' · ')[0]}`})}
+  if(unread.some(x=>x.kind==='manga'&&ownedList(x).length===1))pool.push({k:'oneshot',xp:30,txt:'Read a one-shot'});
+  if(unread.some(x=>x.format==='digital'))pool.push({k:'digital',xp:30,txt:'Read something digital'});
+  if(unread.some(x=>x.kind==='book'))pool.push({k:'novel',xp:30,txt:'Read a novel or light novel'});
+  if(unread.some(x=>x.kind==='gn'))pool.push({k:'gn',xp:30,txt:'Read a graphic novel'});
+  const n=[3,4,5][Math.floor(r()*3)];
+  return [{k:'vols',n,xp:20+n*5,txt:`Read ${n} volumes`},...shuffleBy(pool,r).slice(0,2)];
+}
+function getQuests(wk){if(!G.quests[wk]){G.quests[wk]=genQuests(wk);const ks=Object.keys(G.quests).sort();while(ks.length>10)delete G.quests[ks.shift()];saveGame()}return G.quests[wk]}
+function questProg(q,wk){const L=readLog().filter(e=>weekKey(e.d)===wk);const any=f=>L.some(f)?1:0;
+  const v={vols:()=>Math.min(q.n,L.reduce((s,e)=>s+e.n,0)),next:()=>any(e=>e.id===q.id),finish:()=>any(e=>e.id===q.id&&e.finished),fate:()=>G.log.some(e=>e.t==='fate'&&weekKey(e.d)===wk)?1:0,genre:()=>any(e=>e.genres.includes(q.g)),shelf:()=>any(e=>e.loc===q.loc),oneshot:()=>any(e=>e.kind==='manga'&&e.owned===1),digital:()=>any(e=>e.format==='digital'),novel:()=>any(e=>e.kind==='book'),gn:()=>any(e=>e.kind==='gn')}[q.k]();
+  return[v,q.k==='vols'?q.n:1]}
+
+/* monthly bingo */
+function genBingo(mk){const r=rng('b'+mk);const all=[...items.values()].filter(x=>unreadCount(x)>0);const has=f=>all.some(f);
+  const base=[['oneshot','A one-shot',has(x=>x.kind==='manga'&&ownedList(x).length===1)],['newseries','Start a new series (vol 1)',has(x=>ownedList(x).length>1&&readCount(x)===0)],['finish','Finish a series',true],['novel','A novel or light novel',has(x=>x.kind==='book')],['gn','A graphic novel',has(x=>x.kind==='gn')],
+   ['digital','Something digital',has(x=>x.format==='digital')],['fate','A Fate pick',true],['lgbt','An LGBTQ+ title',has(x=>x.lgbt==='Y')],['noromance','Something with zero romance',has(x=>!(x.genres||[]).includes('Romance'))],['big10','A volume of a 10+ series',has(x=>ownedList(x).length>=10)],
+   ['threeday','3 volumes in one day',true],['weekend','Read on a weekend',true],['author3','An author you own 3+ titles by',true],['stalled','Continue a series you’d stalled on',has(x=>readCount(x)>0)],['gaps','A series with holes in it',has(x=>missing(x).length)],['ongoing','A series still ongoing',has(x=>x.done==='N')],['complete','A series that’s finished in Japan',has(x=>x.done==='Y'&&ownedList(x).length>1)]].filter(c=>c[2]).map(([k,txt])=>({k,txt}));
+  const gc={};all.forEach(x=>(x.genres||[]).forEach(g=>gc[g]=(gc[g]||0)+1));const genres=Object.entries(gc).filter(g=>g[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,9).map(g=>({k:'genre',g:g[0],txt:`Something ${g[0]}`}));
+  const locs=[...new Set(all.filter(x=>x.loc&&x.format!=='digital').map(x=>x.loc))].map(l=>({k:'shelf',loc:l,txt:`From shelf ${l.split(' · ')[0]}`}));
+  const cells=shuffleBy([...base,...shuffleBy(genres,r).slice(0,5),...shuffleBy(locs,r).slice(0,4)],r).slice(0,24);
+  while(cells.length<24)cells.push({k:'any',txt:'Read anything!'});cells.splice(12,0,{k:'free',txt:'FREE (the goblin believes in you)'});return cells}
+function getBingo(mk){if(!G.bingo[mk]){G.bingo[mk]=genBingo(mk);const ks=Object.keys(G.bingo).sort();while(ks.length>6)delete G.bingo[ks.shift()];saveGame()}return G.bingo[mk]}
+function cellDone(c,mk){if(c.k==='free')return true;const L=readLog().filter(e=>monthKey(e.d)===mk);const ac={};items.forEach(x=>{if(x.author)ac[x.author]=(ac[x.author]||0)+1});
+  const T={any:e=>true,oneshot:e=>e.kind==='manga'&&e.owned===1,newseries:e=>e.owned>1&&(e.vols||[]).includes(1)&&!e.readBefore,finish:e=>e.finished,novel:e=>e.kind==='book',gn:e=>e.kind==='gn',digital:e=>e.format==='digital',fate:e=>e.fate,lgbt:e=>e.lgbt==='Y',noromance:e=>!e.genres.includes('Romance'),big10:e=>e.owned>=10,
+   weekend:e=>[0,6].includes(new Date(e.d+'T12:00').getDay()),author3:e=>(ac[e.author]||0)>=3,stalled:e=>e.readBefore>0,gaps:e=>e.gaps>0,ongoing:e=>e.done==='N',complete:e=>e.done==='Y'&&e.owned>1,genre:e=>e.genres.includes(c.g),shelf:e=>e.loc===c.loc};
+  if(c.k==='threeday'){const m={};L.forEach(e=>m[e.d]=(m[e.d]||0)+e.n);return Object.values(m).some(n=>n>=3)}
+  return L.some(T[c.k]||(()=>false))}
+function bingoLines(mk){const cells=getBingo(mk),done=cells.map(c=>cellDone(c,mk));const lines=[];for(let i=0;i<5;i++){lines.push([0,1,2,3,4].map(j=>i*5+j));lines.push([0,1,2,3,4].map(j=>j*5+i))}lines.push([0,6,12,18,24],[4,8,12,16,20]);return{done,lines:lines.map((l,i)=>({i,ok:l.every(k=>done[k])})).filter(l=>l.ok).map(l=>l.i),all:done.every(Boolean)}}
+
+/* awarding */
+async function afterLog(){
+  await ensureGame();const before=level(xpOf());const got=[];const award=(k,xp,label)=>{if(G.awards[k]===undefined){G.awards[k]=xp;got.push({label,xp})}};
+  readLog().filter(e=>e.finished).forEach(e=>award('finish:'+e.id,e.owned>=2?50:20,`Finished ${e.title}`));
+  const wk=weekKey(today()),mk=monthKey(today());
+  getQuests(wk).forEach((q,i)=>{const[a,b]=questProg(q,wk);if(a>=b)award(`quest:${wk}:${i}`,q.xp,`Quest done: ${q.txt}`)});
+  const bl=bingoLines(mk);bl.lines.forEach(i=>award(`bingo:${mk}:line${i}`,100,'BINGO line!'));if(bl.all)award(`bingo:${mk}:blackout`,300,'Bingo blackout!!');
+  const s=gstats();ACH.forEach(([id,name,desc,f])=>{if(f(s))award('ach:'+id,40,`Achievement: ${name}`)});
+  await saveGame();const after=level(xpOf());
+  if(got.length||after.L>before.L)celebrate(got,after.L>before.L?after:null);
+}
+async function logRead(it,vols,{catchup=false,before=0}={}){if(!vols.length)return;await ensureGame();const finished=unreadCount(it)===0;G.log.push({t:'read',d:today(),n:vols.length,vols,catchup,finished,readBefore:before,...snap(it)});
+  if(!catchup)toast(`+${vols.length*10} XP · Backlog Boss −${vols.length} HP`);await afterLog();
+  const cur=items.get(it.id);if(finished&&!catchup&&cur&&!cur.rating){const go=()=>rateSheet(it.id);const pc=$('#pclose');if(pc){const o=pc.onclick;pc.onclick=()=>{o();go()}}else go()}}
+async function logEvent(e){await ensureGame();G.log.push({d:today(),...e});await afterLog()}
+function celebrate(list,lvl){
+  const conf=Array.from({length:24},(_,i)=>`<i style="left:${(i*37)%100}%;background:${PAL[i%PAL.length]};animation-delay:${(i%8)*.08}s"></i>`).join('');
+  const html=`<div class="party" id="party"><div class="conf">${conf}</div><div class="pcard">${goblin()}${lvl?`<p class="small" style="margin:0">LEVEL UP</p><h2 style="font-size:30px">Lv ${lvl.L}: ${esc(lvl.title)}</h2>`:`<h2 style="font-size:28px">Nice!</h2>`}
+   ${list.map(g=>`<p class="prow"><span>${esc(g.label)}</span><b>+${g.xp} XP</b></p>`).join('')}<button class="btn pink" id="pclose" style="margin-top:10px">Heck yes</button></div></div>`;
+  const d=document.createElement('div');d.innerHTML=html;document.body.append(d.firstElementChild);if(navigator.vibrate)navigator.vibrate([40,40,80]);
+  $('#pclose').onclick=()=>$('#party').remove();$('#party').addEventListener('click',e=>{if(e.target.id==='party')$('#party').remove()});
+}
+async function quickRead(id){const it=items.get(id);if(!it)return;const v=nextUnread(it);if(v===undefined){toast('Already read it all!');return}const before=readCount(it);const r=readSet(it);r.add(v);const c={...it,readVols:fmtVols(r)};syncStatus(c);await saveItem(c);render();await logRead(c,[v],{before})}
+function askCatchup(n){return new Promise(res=>{openSheet(`<h2 style="font-size:24px">${n} volumes at once!</h2><p>Did you just read these, or are you catching the app up on things you read before?</p><div class="row"><button class="btn pink" id="cj">Just read them</button><button class="btn ghost" id="co">Old reads (no XP)</button></div>`);$('#cj').onclick=()=>{closeSheet();res(false)};$('#co').onclick=()=>{closeSheet();res(true)}})}
+
+/* quest view */
+const bossSVG=hpPct=>`<svg viewBox="0 0 140 120" class="bosssvg" aria-hidden="true"><ellipse cx="70" cy="112" rx="50" ry="6" fill="#000" opacity=".18"/><path d="M22 104c-8-40 8-82 48-84s58 40 48 84z" fill="#7b5cff"/><rect x="30" y="72" width="18" height="30" rx="2" fill="#ffd23f"/><rect x="50" y="66" width="16" height="36" rx="2" fill="#ff6fae"/><rect x="68" y="70" width="20" height="32" rx="2" fill="#18b7a0"/><rect x="90" y="74" width="16" height="28" rx="2" fill="#ff8a3d"/>
+ <circle cx="50" cy="44" r="11" fill="#fff"/><circle cx="88" cy="40" r="13" fill="#fff"/><circle cx="70" cy="58" r="6" fill="#fff"/><circle cx="52" cy="46" r="5" fill="#2b1838"/><circle cx="86" cy="43" r="6" fill="#2b1838"/><circle cx="70" cy="59" r="3" fill="#2b1838"/>${hpPct<70?'<path d="M40 28l10 6M98 24l-8 8" stroke="#2b1838" stroke-width="3" stroke-linecap="round"/>':''}${hpPct<40?'<path d="M30 60l8 4M108 56l-8 4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>':''}</svg>`;
+function bossCard(compact,extra=''){const b=boss();const left=100-b.pct;return `<div class="bosscard"><div class="row" style="flex-wrap:nowrap;gap:12px">${bossSVG(left)}<div style="flex:1"><p class="small" style="margin:0;opacity:.8">Boss fight</p><h2 style="font-size:24px;color:#fff">The Backlog</h2>
+  <div class="hp"><i style="width:${left}%"></i></div><p class="small" style="margin:4px 0 0"><b>${b.hp.toLocaleString()}</b> / ${b.max.toLocaleString()} HP${compact?'':` · you’ve dealt ${b.dealt} damage`}</p></div></div>${extra}${compact?'':`<p class="small" style="margin:10px 0 0;opacity:.85">Every volume you read is 1 damage. Every volume you buy heals it. ${b.bought?`You’ve healed it ${b.bought} HP so far, you traitor.`:'Choose wisely.'}</p>`}</div>`}
+function questView(){
+  if(!items.size)return emptyView();
+  const xp=xpOf(),lv=level(xp),wk=weekKey(today()),mk=monthKey(today()),qs=getQuests(wk),bl=bingoLines(mk),cells=getBingo(mk),st=streak(),best=bestStreak();
+  const ends=new Date(wk+'T12:00');ends.setDate(ends.getDate()+7);const daysLeft=Math.max(1,Math.round((ends-new Date())/864e5));
+  const recent=G.log.filter(e=>e.t==='read').slice(-8).reverse();
+  return `<div class="wrap"><h1 style="font-size:34px;margin:4px 0 12px">Quest log</h1>
+  <section class="panel lvcard"><div class="row" style="flex-wrap:nowrap;gap:12px">${goblin()}<div style="flex:1"><p class="small mute" style="margin:0">Level ${lv.L}</p><h2 style="font-size:26px;margin:0">${esc(lv.title)}</h2>
+   <div class="xpbar"><i style="width:${(xp-lv.from)/(lv.to-lv.from)*100}%"></i></div><p class="small mute" style="margin:4px 0 0">${xp.toLocaleString()} XP · ${(lv.to-xp).toLocaleString()} to level ${lv.L+1}</p></div></div>
+   <div class="row" style="margin-top:12px;gap:8px"><span class="pill">🔥 ${st}-day streak</span><span class="pill">Best: ${best}</span><span class="pill">${readLog().reduce((s,e)=>s+e.n,0)} vols logged</span></div></section>
+  ${bossCard(false)}
+  <section class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">This week’s quests</h2><span class="small mute">${daysLeft} day${daysLeft>1?'s':''} left</span></div>
+   ${qs.map((q,i)=>{const[a,b]=questProg(q,wk);const ok=a>=b;return `<div class="quest${ok?' ok':''}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${ok?'✓ ':''}${esc(q.txt)}</b><span class="small">+${q.xp} XP</span></div>${b>1?`<div class="xpbar sm"><i style="width:${a/b*100}%"></i></div><span class="small mute">${a} / ${b}</span>`:''}</div>`}).join('')}
+   <p class="small mute">New quests every Monday, picked from your own shelves.</p></section>
+  <section class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${new Date(mk+'-15').toLocaleDateString('en-US',{month:'long'})} bingo</h2><span class="small mute">${bl.lines.length} line${bl.lines.length===1?'':'s'}</span></div>
+   <div class="bingo">${cells.map((c,i)=>`<button class="bcell${bl.done[i]?' on':''}${c.k==='free'?' free':''}" data-bc="${i}">${esc(c.txt)}</button>`).join('')}</div>
+   <p class="small mute">Fills itself in as you log reads. A line is +100 XP, the whole card +300.</p></section>
+  <section class="panel"><h2>Achievements <span class="small mute">${ACH.filter(a=>G.awards['ach:'+a[0]]!==undefined).length} / ${ACH.length}</span></h2><div class="achs">${ACH.map(([id,name,desc])=>{const on=G.awards['ach:'+id]!==undefined;return `<div class="ach${on?' on':''}"><b>${on?'★':'☆'} ${esc(name)}</b><span>${esc(desc)}</span></div>`}).join('')}</div></section>
+  <section class="panel"><h2>Recent reads</h2>${recent.length?recent.map(e=>`<div class="wrow"><span><b>${esc(e.title)}</b><span class="small mute"> ${e.kind==='manga'&&e.owned>1?'vol '+esc(fmtVols(new Set(e.vols))):''}${e.finished?' · finished!':''}${e.catchup?' · caught up':''}</span></span><span class="small mute">${esc(e.d.slice(5))}</span></div>`).join(''):'<p class="mute">Nothing logged yet. Open something you’re reading and tap “Read vol…”, or use the buttons under Currently reading on the Hub.</p>'}</section>
+  </div>`;
+}
+
+function ratingsPanel(){const r=[...items.values()].filter(x=>x.rating);if(!r.length)return `<section class="panel"><h2>Ratings</h2><p class="small mute">Rate things out of 10 and tag them (“made me cry”, “would re-read”…). The goblin will ask when you finish something, and keep score here.</p></section>`;
+  const avg=(r.reduce((s,x)=>s+x.rating,0)/r.length).toFixed(1);const dist=[10,9,8,7,6,5,4,3,2,1].map(n=>[n+'/10',r.filter(x=>x.rating===n).length]).filter(d=>d[1]);const top=r.sort((a,b)=>b.rating-a.rating).slice(0,5);
+  return `<section class="panel"><h2>Ratings</h2><p><b>${r.length}</b> rated · average <b>${avg}</b>/10</p>${bars(dist,10,'var(--sun)')}${usedTags().length?`<h3 class="sub">Your tags</h3>${bars(usedTags(),8,'var(--pink)')}`:''}<h3 class="sub">Top rated</h3><div class="mini">${top.map(x=>`<button class="cardb" data-id="${esc(x.id)}">${cover(x)}<span>★${x.rating} ${esc(x.title)}</span></button>`).join('')}</div></section>`}
 
 /* ---------- cover finder ---------- */
 const COV={running:false,done:0,total:0,found:0};
@@ -434,7 +634,7 @@ async function findCovers(){
 
 /* ---------- render + events ---------- */
 function render(){
-  const V={hub:hubView,shelf:shelfView,add:addView,fate:fateView,wants:wantsView};
+  const V={hub:hubView,shelf:shelfView,add:addView,quest:questView,fate:fateView,wants:wantsView};
   $('#view').innerHTML=V[view]();
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===view));
   document.body.classList.toggle('fatebg',view==='fate');
@@ -445,6 +645,8 @@ document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(t.classList.contains('tab')){view=d.v;render();scrollTo(0,0);return}
   if(d.go){view=d.go;render();scrollTo(0,0);return}
+  if(d.qr){quickRead(d.qr);return}
+  if(d.bc!==undefined){const c=getBingo(monthKey(today()))[+d.bc];if(c)toast(c.txt);return}
   if(d.id){openItem(d.id);return}
   if(d.set){S[d.set]=d.val;S.limit=60;render();return}
   const id=t.id;
@@ -458,8 +660,8 @@ document.addEventListener('click',async e=>{
   if(id==='reshuf'){shuffleFate();render();toast('Hat shaken');return}
   if(id==='fgo'||id==='frand'){const n=S.fateOrder.length;if(!n){toast('The hat is empty');return}const k=id==='frand'?1+Math.floor(Math.random()*n):+$('#fnum').value;if(!(k>=1&&k<=n)){toast('Pick a number from 1 to '+n);return}S.fatePick=S.fateOrder[k-1];S.revealed=false;render();$('.fcard')?.scrollIntoView({behavior:'smooth',block:'center'});return}
   if(id==='freveal'){S.revealed=true;render();$('.fcard')?.scrollIntoView({block:'center'});return}
-  if(id==='faccept'){const it=items.get(S.fatePick);if(it){await saveItem({...it,read:'Reading'});toast('Fate has spoken. “'+it.title+'” is now Reading.');S.fatePick=null;S.vetoes=0;view='hub';render()}return}
-  if(id==='fveto'){S.vetoes++;S.fatePick=null;S.revealed=false;render();toast(['Fine. Pick another number.','Again?? Okay…','The hat sighs audibly.','You are testing the hat.'][Math.min(S.vetoes-1,3)]);return}
+  if(id==='faccept'){const it=items.get(S.fatePick);if(it){await saveItem({...it,read:it.read==='Read'?'Read':'Reading',fatePick:true});await logEvent({t:'fate',id:it.id});toast('Fate has spoken. “'+it.title+'” is now Reading.');S.fatePick=null;S.vetoes=0;view='hub';render()}return}
+  if(id==='fveto'){S.vetoes++;S.fatePick=null;S.revealed=false;render();if(S.vetoes>=3)afterLog();toast(['Fine. Pick another number.','Again?? Okay…','The hat sighs audibly.','You are testing the hat.'][Math.min(S.vetoes-1,3)]);return}
   if(d.mood){S.mood=d.mood;render();return}
   if(id==='taste'){navigator.clipboard.writeText(tastePrompt()).then(()=>toast('Copied. Paste it into Claude.'),()=>toast('Couldn’t copy here'));return}
   if(id==='wadd'){openSheet(`<button class="x" id="sx" aria-label="Close">×</button><h2 style="font-size:24px">Add to wishlist</h2><label for="w-t">Title</label><input id="w-t"><label for="w-a">Author</label><input id="w-a"><label for="w-n">Why you want it</label><input id="w-n"><p><button class="btn pink" id="w-s">Add</button></p>`);$('#sx').onclick=closeSheet;$('#w-s').onclick=async()=>{const ti=$('#w-t').value.trim();if(!ti)return;await addWish({title:ti,author:$('#w-a').value.trim(),why:$('#w-n').value.trim()});closeSheet()};return}
@@ -482,6 +684,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(vi
   try{idb=await openDB();const [it,w]=await Promise.all([getAll('items'),getAll('wish')]);items=new Map(it.map(x=>[x.id,x]));wish=new Map(w.map(x=>[x.id,x]));lastBackup=await getMeta('lastBackup')||null}
   catch(e){$('#view').innerHTML='<div class="wrap"><h1>The goblin can’t open its storage.</h1><p>This browser is blocking on-device storage (private mode does this). Open the app in a normal Chrome tab.</p></div>';return}
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+  G=await getMeta('game')||null;if(items.size){await normalizeAll();if(!G){G=newGame();await saveGame()}}
   render();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
