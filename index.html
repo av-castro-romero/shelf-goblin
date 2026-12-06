@@ -255,7 +255,7 @@ function hubView(){
   <section class="panel"><h2>Keep it safe</h2>
    <p class="small ${daysSince===null||daysSince>14?'':'mute'}" style="${daysSince===null||daysSince>14?'color:var(--pink);font-weight:800':''}">${daysSince===null?'No backup yet. Your library only lives on this phone, so make one.':daysSince===0?'Backed up today.':`Last backup ${daysSince} day${daysSince===1?'':'s'} ago.`}</p>
    <div class="row"><button class="btn pink" id="backup">Download backup</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore<input type="file" accept=".json,application/json" id="restore" hidden></label><button class="btn ghost" id="csv">Copy as CSV</button></div>
-   <p class="small mute">App version 12 · Back up after big changes, and before switching phones: restore the file on the new phone and everything moves over.</p></section>
+   <p class="small mute">App version 13 · Back up after big changes, and before switching phones: restore the file on the new phone and everything moves over.</p></section>
   </div>`;
 }
 
@@ -263,7 +263,7 @@ function shelfList(){
   let a=[...items.values()];const q=norm(S.q);
   if(S.kind!=='all')a=a.filter(x=>x.kind===S.kind);
   if(S.read!=='all')a=a.filter(x=>x.read===S.read);
-  const F={gaps:x=>missing(x).length,noloc:x=>!x.loc&&x.format!=='digital',lgbt:x=>x.lgbt==='Y',fav:x=>(x.rating||0)>=8,rated:x=>!!x.rating,second:x=>x.how==='Secondhand',damaged:x=>x.cond==='Damaged'||x.cond==='Well-loved',digital:x=>x.format==='digital',physical:x=>x.format!=='digital'};
+  const F={gaps:x=>missing(x).length,noloc:x=>!x.loc&&x.format!=='digital',lgbt:x=>x.lgbt==='Y',fav:x=>(x.rating||0)>=8,rated:x=>!!x.rating,second:x=>x.how==='Secondhand',ja:x=>x.lang==='ja',damaged:x=>x.cond==='Damaged'||x.cond==='Well-loved',digital:x=>x.format==='digital',physical:x=>x.format!=='digital'};
   if(F[S.flag])a=a.filter(F[S.flag]);
   if(S.tag)a=a.filter(x=>(x.tags||[]).includes(S.tag));
   if(q)a=a.filter(x=>norm(x.title).includes(q)||norm(x.author).includes(q)||(x.genres||[]).some(g=>norm(g).includes(q)));
@@ -278,7 +278,7 @@ function shelfView(){
   <input id="q" type="search" placeholder="Search titles, authors, genres…" value="${esc(S.q)}" aria-label="Search">
   <div class="chips" style="margin-top:10px">${chip('kind','all','Everything')}${chip('kind','manga','Manga')}${chip('kind','book','Books')}${chip('kind','gn','Graphic novels')}</div>
   <div class="chips">${chip('read','all','Any status')}${READS.map(r=>chip('read',r,r)).join('')}</div>
-  <div class="chips">${chip('flag','','No extras')}${chip('flag','gaps','Has gaps')}${chip('flag','noloc','No shelf yet')}${chip('flag','lgbt','LGBTQ+')}${chip('flag','fav','Faves (8–10 ★)')}${chip('flag','rated','Rated by me')}${chip('flag','digital','Digital')}${chip('flag','physical','Physical')}${chip('flag','second','Secondhand')}${chip('flag','damaged','Well-loved / damaged')}
+  <div class="chips">${chip('flag','','No extras')}${chip('flag','gaps','Has gaps')}${chip('flag','noloc','No shelf yet')}${chip('flag','lgbt','LGBTQ+')}${chip('flag','fav','Faves (8–10 ★)')}${chip('flag','rated','Rated by me')}${chip('flag','digital','Digital')}${chip('flag','physical','Physical')}${chip('flag','ja','Japanese')}${chip('flag','second','Secondhand')}${chip('flag','damaged','Well-loved / damaged')}
    <select id="sort" aria-label="Sort" style="width:auto;min-height:38px;padding:6px 10px;border-radius:999px"><option value="az">A–Z</option><option value="added">Newest added</option><option value="vols">Most volumes</option><option value="rating">Highest rated</option></select></div>
   ${usedTags().length?`<div class="chips">${chip('tag','','Any tag')}${usedTags().map(([t,n])=>`<button class="chip${S.tag===t?' on':''}" data-set="tag" data-val="${esc(t)}">${esc(t)} · ${n}</button>`).join('')}</div>`:''}
   <p class="small mute">${list.length} ${list.length===1?'title':'titles'}</p>
@@ -382,6 +382,7 @@ function openItem(id,draft){
   <label for="f-loc">Shelf</label><input id="f-loc" list="locs" value="${esc(it.loc)}"><datalist id="locs">${LOCS.map(l=>`<option value="${esc(l)}">`).join('')}</datalist>
   <div class="grid2"><div><label for="f-how">How I got it</label><select id="f-how">${HOW.map(v=>`<option value="${v}" ${(it.how||'')===v?'selected':''}>${v||'—'}</option>`).join('')}</select></div><div><label for="f-paid">What I paid ($ total)</label><input id="f-paid" type="number" step="0.01" inputmode="decimal" value="${it.paid??''}"></div></div>
   ${it.format==='digital'?'':`<label for="f-cond">Condition</label><select id="f-cond">${COND.map(v=>`<option value="${v}" ${(it.cond||'')===v?'selected':''}>${v||'—'}</option>`).join('')}</select>`}
+  <label for="f-lang">Language</label><select id="f-lang">${[['','English'],['ja','Japanese'],['es','Spanish'],['other','Other']].map(([v,l])=>`<option value="${v}" ${(it.lang||'')===v?'selected':''}>${l}</option>`).join('')}</select>
   <label for="f-notes">Notes</label><textarea id="f-notes" rows="2">${esc(it.notes)}</textarea>
   <label for="f-blurb">Blurb</label><textarea id="f-blurb" rows="5">${esc(it.blurb||'')}</textarea>
   <div class="row" style="margin-top:14px"><button class="btn pink" id="fsave">${isNew?'Add to library':'Save changes'}</button>${isNew?'':'<button class="btn ghost" id="fdel">Remove</button>'}</div>`);
@@ -395,7 +396,7 @@ function openItem(id,draft){
   if($('#rvnone'))$('#rvnone').onclick=()=>setRead(new Set());
   document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{cur.read=b.dataset.rs;if(cur.read==='Read')cur.readVols=fmtVols(new Set(ownedList(cur)));if(cur.read==='Unread')cur.readVols='';paint()});
   wireRate(cur,paint);
-  const collect=()=>({...cur,title:$('#f-title').value.trim(),author:$('#f-author').value.trim(),kind:$('#f-kind').value,format:$('#f-format').value,publisher:$('#f-pub').value.trim(),vols:$('#f-vols').value.trim()||'1',out:$('#f-out').value?+$('#f-out').value:null,done:$('#f-done').value,lgbt:$('#f-lgbt').value,genres:$('#f-genres').value.split(',').map(s=>s.trim()).filter(Boolean),loc:$('#f-loc').value.trim(),price:$('#f-price').value?+$('#f-price').value:null,notes:$('#f-notes').value.trim(),blurb:$('#f-blurb').value.trim(),review:$('#f-review').value.trim(),how:$('#f-how').value,paid:$('#f-paid').value===''?null:+$('#f-paid').value,cond:$('#f-cond')?$('#f-cond').value:(cur.cond||'')});
+  const collect=()=>({...cur,title:$('#f-title').value.trim(),author:$('#f-author').value.trim(),kind:$('#f-kind').value,format:$('#f-format').value,publisher:$('#f-pub').value.trim(),vols:$('#f-vols').value.trim()||'1',out:$('#f-out').value?+$('#f-out').value:null,done:$('#f-done').value,lgbt:$('#f-lgbt').value,genres:$('#f-genres').value.split(',').map(s=>s.trim()).filter(Boolean),loc:$('#f-loc').value.trim(),price:$('#f-price').value?+$('#f-price').value:null,notes:$('#f-notes').value.trim(),blurb:$('#f-blurb').value.trim(),review:$('#f-review').value.trim(),how:$('#f-how').value,paid:$('#f-paid').value===''?null:+$('#f-paid').value,cond:$('#f-cond')?$('#f-cond').value:(cur.cond||''),lang:$('#f-lang').value});
   $('#fsave').onclick=async()=>{const c=collect();if(!c.title){toast('It needs a title');return}
     if(c.read==='Read'&&readCount(c)<ownedList(c).length)c.readVols=fmtVols(new Set(ownedList(c)));syncStatus(c);
     const before=isNew?new Set():readSet(it);const after=readSet(c);const newly=[...after].filter(v=>!before.has(v)).sort((a,b)=>a-b);
@@ -431,14 +432,17 @@ async function decodePhoto(file){
   try{return (await new ZXing.BrowserMultiFormatReader(hints).decodeFromImageUrl(url)).getText()}finally{URL.revokeObjectURL(url)}
 }
 function splitSeries(title){const m=String(title).match(/^(.*?)(?:,?\s*(?:Vol\.?|Volume)\s*|\s+)(\d{1,3})(?:\s*[:(].*)?$/i);return m&&+m[2]<300?{series:m[1].replace(/[,:\s]+$/,'').trim(),vol:+m[2]}:{series:title,vol:null}}
+async function openBD(isbn){try{const r=await fetch('https://api.openbd.jp/v1/get?isbn='+isbn);const j=await r.json();const v=j&&j[0]&&j[0].summary;if(!v||!v.title)return null;
+  return{title:v.title+(v.volume&&!String(v.title).includes(v.volume)?' '+v.volume:''),series:v.series||'',vol:+(String(v.volume||'').match(/\d+/)||[0])[0]||null,author:(v.author||'').replace(/／著|\/著|著|／|作/g,' ').trim(),publisher:v.publisher||'',pages:null,blurb:'',cover:safeUrl(v.cover),cats:'manga',lang:'ja'}}catch(e){return null}}
 async function lookupISBN(isbn){
+  if(/^9784/.test(isbn)){const jp=await openBD(isbn);if(jp)return jp}
   try{const r=await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`);const j=await r.json();const v=j.items&&j.items[0]&&j.items[0].volumeInfo;
     if(v)return{title:(v.title||'')+(v.subtitle&&/vol/i.test(v.subtitle)?', '+v.subtitle:''),author:(v.authors||[]).join(', '),publisher:v.publisher||'',pages:v.pageCount||null,blurb:(v.description||'').replace(/<[^>]+>/g,''),cover:(v.imageLinks&&(v.imageLinks.thumbnail||v.imageLinks.smallThumbnail)||'').replace(/^http:/,'https:'),cats:(v.categories||[]).join(' ')}}catch(e){}
   try{const r=await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`);const j=await r.json();const v=j['ISBN:'+isbn];
     if(v)return{title:v.title||'',author:(v.authors||[]).map(a=>a.name).join(', '),publisher:(v.publishers||[]).map(p=>p.name).join(', '),pages:v.number_of_pages||null,blurb:'',cover:(v.cover&&(v.cover.medium||v.cover.large))||'',cats:(v.subjects||[]).map(s=>s.name).join(' ')}}catch(e){}
   return null;
 }
-function guessKind(info){const t=(info.title+' '+info.publisher+' '+info.cats).toLowerCase();if(/light novel|\(novel\)/.test(t))return'book';if(/manga|comic|viz|kodansha|yen press|seven seas|tokyopop|sublime|square enix|vertical|kuma|denpa|one peace/.test(t))return'manga';if(/graphic novel|first second|oni press|dark horse/.test(t))return'gn';return'book'}
+function guessKind(info){if(info.lang==='ja')return 'manga';const t=(info.title+' '+info.publisher+' '+info.cats).toLowerCase();if(/light novel|\(novel\)/.test(t))return'book';if(/manga|comic|viz|kodansha|yen press|seven seas|tokyopop|sublime|square enix|vertical|kuma|denpa|one peace/.test(t))return'manga';if(/graphic novel|first second|oni press|dark horse/.test(t))return'gn';return'book'}
 async function identify(isbn){
   const msg=$('#addmsg');const say=t=>{const m=$('#addmsg');if(m)m.textContent=t};
   const dupe=[...items.values()].find(x=>x.isbn===isbn);if(dupe){say('You already own this one! Opening it.');return openItem(dupe.id)}
@@ -446,13 +450,13 @@ async function identify(isbn){
   say('Looking up '+isbn+'…');
   const info=await lookupISBN(isbn);
   if(!info){say('Couldn’t find that ISBN. Fill it in by hand (the ISBN is kept).');return openItem(null,blank({isbn}))}
-  const kind=guessKind(info);const {series,vol}=kind==='manga'?splitSeries(info.title):{series:info.title,vol:null};
+  const kind=guessKind(info);const {series,vol}=info.lang==='ja'&&info.vol?{series:info.title.replace(/(\s*[（(]?\d+[)）]?\s*)+$/,'').trim()||info.title,vol:info.vol}:kind==='manga'?splitSeries(info.title):{series:info.title,vol:null};
   const match=vol&&[...items.values()].find(x=>x.kind==='manga'&&norm(x.title)===norm(series));
   if(match){const v=parseVols(match.vols);if(v.has(vol)){say(`You already have ${match.title} vol ${vol}. Duplicate goblin alert!`);return openItem(match.id)}
     const box=$('#addmsg');box.textContent='';const p=document.createElement('p');p.textContent=`Looks like ${match.title} vol ${vol}.`;const b=document.createElement('button');b.className='btn sun';b.textContent=`Add vol ${vol} to ${match.title}`;
     b.onclick=async()=>{v.add(vol);const c={...match,vols:fmtVols(v)};if(c.out&&c.out<vol)c.out=vol;await saveItem(c);toast('Vol '+vol+' shelved · the Backlog Boss heals 1 HP');render();await logEvent({t:'buy',n:1,id:c.id})};box.append(p,b);return}
   say('Found it. Check the details, then save.');
-  openItem(null,{...blank({isbn}),title:kind==='manga'&&vol?series:info.title,author:info.author,publisher:info.publisher,kind,vols:vol?String(vol):'1',pages:info.pages,blurb:info.blurb,coverUrl:safeUrl(info.cover)});
+  openItem(null,{...blank({isbn}),lang:/^9784/.test(isbn)?'ja':'',title:kind==='manga'&&vol?series:info.title,author:info.author,publisher:info.publisher,kind,vols:vol?String(vol):'1',pages:info.pages,blurb:info.blurb,coverUrl:safeUrl(info.cover)});
 }
 const blank=({isbn}={})=>({id:'',kind:'manga',format:'physical',title:'',author:'',publisher:'',vols:'1',owned:1,out:null,done:'?',read:'Unread',lgbt:'?',genres:[],loc:'',price:null,rating:null,notes:'',isbn:isbn||'',pages:null,blurb:''});
 
@@ -486,7 +490,7 @@ const readCount=it=>readSet(it).size;
 const unreadCount=it=>Math.max(0,ownedList(it).length-readCount(it));
 const nextUnread=it=>{const r=readSet(it);return ownedList(it).find(v=>!r.has(v))};
 function syncStatus(it){const n=readCount(it),t=ownedList(it).length;if(t&&n>=t)it.read='Read';else if(n>0&&(it.read==='Unread'||it.read==='Read'))it.read='Reading';else if(n===0&&it.read==='Read')it.read='Unread'}
-async function normalizeAll(){const ch=[];items.forEach(it=>{if(it.readVols===undefined){it.readVols=it.read==='Read'?fmtVols(new Set(ownedList(it))):'';ch.push(it)}});if(ch.length)await tx('items','readwrite',s=>{ch.forEach(x=>s.put(x))})}
+async function normalizeAll(){const ch=[];items.forEach(it=>{if(it.lang===undefined){it.lang=/\(JP\)|Japanese edition|BookWalker/i.test([it.title,it.publisher,it.notes].join(' '))?'ja':'';if(it.readVols!==undefined)ch.push(it)}if(it.readVols===undefined){it.readVols=it.read==='Read'?fmtVols(new Set(ownedList(it))):'';ch.push(it)}});if(ch.length)await tx('items','readwrite',s=>{ch.forEach(x=>s.put(x))})}
 const totalUnread=()=>[...items.values()].reduce((s,x)=>s+unreadCount(x),0);
 
 /* ---------- the game ---------- */
