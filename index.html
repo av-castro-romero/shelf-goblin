@@ -123,6 +123,7 @@ body.fatebg{background:#2b1838;color:#fbeef7}
 .tagbox{display:flex;flex-wrap:wrap;gap:6px}.tagc{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-weight:700;font-size:13px;min-height:34px}.tagc.on{background:var(--pink);border-color:var(--pink);color:#2b1838}
 .oldread{display:flex;gap:10px;align-items:flex-start;margin:8px 0 0;padding:12px;border:2px dashed var(--line);border-radius:14px;font-size:14px;font-weight:500;color:var(--ink)}.oldread input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--teal)}
 .stars10 button.half{background:linear-gradient(90deg,var(--sun) 50%,var(--line) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vault summary{cursor:pointer;list-style:none}.vault summary::-webkit-details-marker{display:none}
 </style></head><body>
 <div id="banner" class="banner" hidden></div>
 <main id="view"><div class="wrap"><p class="disp" style="font-size:28px;margin-top:30px">Waking the goblin…</p></div></main>
@@ -191,7 +192,7 @@ async function restore(file,replace){
   if(data.game&&data.game.log&&(replace||!G||!G.log.length)){G=data.game;await saveGame()}else if(!G||!G.log.length){G=newGame();await saveGame()}
   toast(`Loaded ${data.items.length} titles`);view='hub';render();
 }
-function csv(){const cols=['title','kind','format','author','publisher','vols','owned','out','done','read','lgbt','genres','loc','price','rating','notes','isbn'];const q=v=>'"'+String(Array.isArray(v)?v.join(', '):v??'').replace(/"/g,'""')+'"';return [cols.join(',')].concat([...items.values()].map(x=>cols.map(c=>q(x[c])).join(','))).join('\n')}
+function csv(){const cols=['title','kind','format','author','publisher','vols','owned','out','done','read','lgbt','genres','loc','price','paid','how','cond','rating','tags','review','notes','isbn'];const q=v=>'"'+String(Array.isArray(v)?v.join(', '):v??'').replace(/"/g,'""')+'"';return [cols.join(',')].concat([...items.values()].map(x=>cols.map(c=>q(x[c])).join(','))).join('\n')}
 
 /* ---------- covers ---------- */
 function cover(it,big){
@@ -232,7 +233,7 @@ function hubView(){
   <div class="hero">${goblin()}<div><p class="small mute" style="margin:0">Shelf Goblin reports</p><h1>${s.a.length.toLocaleString()} titles, ${s.vols.toLocaleString()} volumes.</h1><p class="quip">${esc(QUIPS[new Date().getDate()%QUIPS.length])}</p></div></div>
   ${installEvt?`<div class="panel" style="background:var(--sun);color:#2b1838;border-color:var(--sun)"><b>Put the goblin on your home screen</b><p class="small" style="margin:4px 0 10px">Then it opens like an app and works offline.</p><button class="btn" id="install">Install</button></div>`:''}
   <div class="tiles">
-   <div class="tile" style="--c:var(--pink)"><b>${money(s.value)}</b><span>at cover price</span></div>
+   <div class="tile" style="--c:var(--pink)"><b>${totalUnread().toLocaleString()}</b><span>unread volumes (oops)</span></div>
    <div class="tile" style="--c:var(--sun)"><b>${Math.round(s.readVols/Math.max(1,s.vols0)*100)}%</b><span>of volumes read</span></div>
    <div class="tile" style="--c:var(--teal)"><b>${Math.round(s.lg/Math.max(1,s.a.length)*100)}%</b><span>LGBTQ+ titles</span></div>
    <div class="tile" style="--c:var(--vio)"><b>${s.complete}</b><span>complete sets</span></div></div>
@@ -249,11 +250,12 @@ function hubView(){
    <h3 class="sub">Publishers</h3>${bars(s.pubs,6,'var(--vio)')}
    <h3 class="sub">Which shelf</h3>${bars(s.locs,9,'var(--teal)')}</section>
   ${ratingsPanel()}
+  ${vaultPanel()}
   ${coverPanel()}
   <section class="panel"><h2>Keep it safe</h2>
    <p class="small ${daysSince===null||daysSince>14?'':'mute'}" style="${daysSince===null||daysSince>14?'color:var(--pink);font-weight:800':''}">${daysSince===null?'No backup yet. Your library only lives on this phone, so make one.':daysSince===0?'Backed up today.':`Last backup ${daysSince} day${daysSince===1?'':'s'} ago.`}</p>
    <div class="row"><button class="btn pink" id="backup">Download backup</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore<input type="file" accept=".json,application/json" id="restore" hidden></label><button class="btn ghost" id="csv">Copy as CSV</button></div>
-   <p class="small mute">App version 11 · Back up after big changes, and before switching phones: restore the file on the new phone and everything moves over.</p></section>
+   <p class="small mute">App version 12 · Back up after big changes, and before switching phones: restore the file on the new phone and everything moves over.</p></section>
   </div>`;
 }
 
@@ -261,7 +263,7 @@ function shelfList(){
   let a=[...items.values()];const q=norm(S.q);
   if(S.kind!=='all')a=a.filter(x=>x.kind===S.kind);
   if(S.read!=='all')a=a.filter(x=>x.read===S.read);
-  const F={gaps:x=>missing(x).length,noloc:x=>!x.loc&&x.format!=='digital',lgbt:x=>x.lgbt==='Y',fav:x=>(x.rating||0)>=8,rated:x=>!!x.rating,digital:x=>x.format==='digital',physical:x=>x.format!=='digital'};
+  const F={gaps:x=>missing(x).length,noloc:x=>!x.loc&&x.format!=='digital',lgbt:x=>x.lgbt==='Y',fav:x=>(x.rating||0)>=8,rated:x=>!!x.rating,second:x=>x.how==='Secondhand',damaged:x=>x.cond==='Damaged'||x.cond==='Well-loved',digital:x=>x.format==='digital',physical:x=>x.format!=='digital'};
   if(F[S.flag])a=a.filter(F[S.flag]);
   if(S.tag)a=a.filter(x=>(x.tags||[]).includes(S.tag));
   if(q)a=a.filter(x=>norm(x.title).includes(q)||norm(x.author).includes(q)||(x.genres||[]).some(g=>norm(g).includes(q)));
@@ -276,7 +278,7 @@ function shelfView(){
   <input id="q" type="search" placeholder="Search titles, authors, genres…" value="${esc(S.q)}" aria-label="Search">
   <div class="chips" style="margin-top:10px">${chip('kind','all','Everything')}${chip('kind','manga','Manga')}${chip('kind','book','Books')}${chip('kind','gn','Graphic novels')}</div>
   <div class="chips">${chip('read','all','Any status')}${READS.map(r=>chip('read',r,r)).join('')}</div>
-  <div class="chips">${chip('flag','','No extras')}${chip('flag','gaps','Has gaps')}${chip('flag','noloc','No shelf yet')}${chip('flag','lgbt','LGBTQ+')}${chip('flag','fav','Faves (8–10 ★)')}${chip('flag','rated','Rated by me')}${chip('flag','digital','Digital')}${chip('flag','physical','Physical')}
+  <div class="chips">${chip('flag','','No extras')}${chip('flag','gaps','Has gaps')}${chip('flag','noloc','No shelf yet')}${chip('flag','lgbt','LGBTQ+')}${chip('flag','fav','Faves (8–10 ★)')}${chip('flag','rated','Rated by me')}${chip('flag','digital','Digital')}${chip('flag','physical','Physical')}${chip('flag','second','Secondhand')}${chip('flag','damaged','Well-loved / damaged')}
    <select id="sort" aria-label="Sort" style="width:auto;min-height:38px;padding:6px 10px;border-radius:999px"><option value="az">A–Z</option><option value="added">Newest added</option><option value="vols">Most volumes</option><option value="rating">Highest rated</option></select></div>
   ${usedTags().length?`<div class="chips">${chip('tag','','Any tag')}${usedTags().map(([t,n])=>`<button class="chip${S.tag===t?' on':''}" data-set="tag" data-val="${esc(t)}">${esc(t)} · ${n}</button>`).join('')}</div>`:''}
   <p class="small mute">${list.length} ${list.length===1?'title':'titles'}</p>
@@ -378,6 +380,8 @@ function openItem(id,draft){
   <div class="grid2"><div><label for="f-pub">Publisher</label><input id="f-pub" value="${esc(it.publisher)}"></div><div><label for="f-price">Price per volume ($)</label><input id="f-price" type="number" step="0.01" inputmode="decimal" value="${it.price??''}"></div></div>
   <label for="f-genres">Genres (comma-separated)</label><input id="f-genres" value="${esc((it.genres||[]).join(', '))}">
   <label for="f-loc">Shelf</label><input id="f-loc" list="locs" value="${esc(it.loc)}"><datalist id="locs">${LOCS.map(l=>`<option value="${esc(l)}">`).join('')}</datalist>
+  <div class="grid2"><div><label for="f-how">How I got it</label><select id="f-how">${HOW.map(v=>`<option value="${v}" ${(it.how||'')===v?'selected':''}>${v||'—'}</option>`).join('')}</select></div><div><label for="f-paid">What I paid ($ total)</label><input id="f-paid" type="number" step="0.01" inputmode="decimal" value="${it.paid??''}"></div></div>
+  ${it.format==='digital'?'':`<label for="f-cond">Condition</label><select id="f-cond">${COND.map(v=>`<option value="${v}" ${(it.cond||'')===v?'selected':''}>${v||'—'}</option>`).join('')}</select>`}
   <label for="f-notes">Notes</label><textarea id="f-notes" rows="2">${esc(it.notes)}</textarea>
   <label for="f-blurb">Blurb</label><textarea id="f-blurb" rows="5">${esc(it.blurb||'')}</textarea>
   <div class="row" style="margin-top:14px"><button class="btn pink" id="fsave">${isNew?'Add to library':'Save changes'}</button>${isNew?'':'<button class="btn ghost" id="fdel">Remove</button>'}</div>`);
@@ -391,7 +395,7 @@ function openItem(id,draft){
   if($('#rvnone'))$('#rvnone').onclick=()=>setRead(new Set());
   document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{cur.read=b.dataset.rs;if(cur.read==='Read')cur.readVols=fmtVols(new Set(ownedList(cur)));if(cur.read==='Unread')cur.readVols='';paint()});
   wireRate(cur,paint);
-  const collect=()=>({...cur,title:$('#f-title').value.trim(),author:$('#f-author').value.trim(),kind:$('#f-kind').value,format:$('#f-format').value,publisher:$('#f-pub').value.trim(),vols:$('#f-vols').value.trim()||'1',out:$('#f-out').value?+$('#f-out').value:null,done:$('#f-done').value,lgbt:$('#f-lgbt').value,genres:$('#f-genres').value.split(',').map(s=>s.trim()).filter(Boolean),loc:$('#f-loc').value.trim(),price:$('#f-price').value?+$('#f-price').value:null,notes:$('#f-notes').value.trim(),blurb:$('#f-blurb').value.trim(),review:$('#f-review').value.trim()});
+  const collect=()=>({...cur,title:$('#f-title').value.trim(),author:$('#f-author').value.trim(),kind:$('#f-kind').value,format:$('#f-format').value,publisher:$('#f-pub').value.trim(),vols:$('#f-vols').value.trim()||'1',out:$('#f-out').value?+$('#f-out').value:null,done:$('#f-done').value,lgbt:$('#f-lgbt').value,genres:$('#f-genres').value.split(',').map(s=>s.trim()).filter(Boolean),loc:$('#f-loc').value.trim(),price:$('#f-price').value?+$('#f-price').value:null,notes:$('#f-notes').value.trim(),blurb:$('#f-blurb').value.trim(),review:$('#f-review').value.trim(),how:$('#f-how').value,paid:$('#f-paid').value===''?null:+$('#f-paid').value,cond:$('#f-cond')?$('#f-cond').value:(cur.cond||'')});
   $('#fsave').onclick=async()=>{const c=collect();if(!c.title){toast('It needs a title');return}
     if(c.read==='Read'&&readCount(c)<ownedList(c).length)c.readVols=fmtVols(new Set(ownedList(c)));syncStatus(c);
     const before=isNew?new Set():readSet(it);const after=readSet(c);const newly=[...after].filter(v=>!before.has(v)).sort((a,b)=>a-b);
@@ -612,6 +616,18 @@ function ratingsPanel(){const r=[...items.values()].filter(x=>x.rating);if(!r.le
   const avg=(r.reduce((s,x)=>s+x.rating,0)/r.length).toFixed(1);const dist=[10,9.5,9,8.5,8,7.5,7,6.5,6,5.5,5,4.5,4,3.5,3,2.5,2,1.5,1,.5].map(n=>[n+'/10',r.filter(x=>x.rating===n).length]).filter(d=>d[1]);const top=r.sort((a,b)=>b.rating-a.rating).slice(0,5);
   return `<section class="panel"><h2>Ratings</h2><p><b>${r.length}</b> rated · average <b>${avg}</b>/10</p>${bars(dist,20,'var(--sun)')}${usedTags().length?`<h3 class="sub">Your tags</h3>${bars(usedTags(),8,'var(--pink)')}`:''}<h3 class="sub">Top rated</h3><div class="mini">${top.map(x=>`<button class="cardb" data-id="${esc(x.id)}">${cover(x)}<span>★${x.rating} ${esc(x.title)}</span></button>`).join('')}</div></section>`}
 
+const HOW=['','New, full price','On sale','Secondhand','Gift','Free'];
+const COND=['','Like new','Good','Well-loved','Damaged','Mixed'];
+function vaultPanel(){const s=stats();const a=s.a.filter(x=>x.format!=='digital');const logged=s.a.filter(x=>x.paid!=null&&x.paid!=='');
+  const coverOfLogged=logged.reduce((t,x)=>t+ownedList(x).length*(x.price||0),0),paid=logged.reduce((t,x)=>t+(+x.paid||0),0);
+  const cnt=f=>{const m={};s.a.forEach(x=>{const k=f(x);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((p,q)=>q[1]-p[1])};
+  return `<details class="panel vault"${S.vaultOpen?' open':''}><summary><h2 style="display:inline">The vault 🔒</h2><span class="small mute"> money stuff, tap to open</span></summary>
+  <p style="margin-top:12px">Cover price of everything: <b>${money(s.value)}</b></p>
+  ${logged.length?`<p>You’ve logged what you paid for <b>${logged.length}</b> ${logged.length===1?'title':'titles'}: <b>${money(paid)}</b> vs <b>${money(coverOfLogged)}</b> at cover${coverOfLogged>paid?`, so you saved <b>${Math.round((1-paid/coverOfLogged)*100)}%</b>. Bargain goblin.`:'.'}</p>`:'<p class="small mute">Add “What I paid” to books (in each book’s details) and the vault will show how much you’ve really spent and saved.</p>'}
+  ${cnt(x=>x.how).length?`<h3 class="sub">How you got them</h3>${bars(cnt(x=>x.how),6,'var(--teal)')}`:''}
+  ${cnt(x=>x.format!=='digital'&&x.cond).length?`<h3 class="sub">Condition</h3>${bars(cnt(x=>x.format!=='digital'&&x.cond),6,'var(--vio)')}`:''}
+  <p class="small mute">${a.filter(x=>!x.cond).length} physical titles have no condition logged yet. No rush.</p></details>`}
+
 /* ---------- cover finder ---------- */
 const COV={running:false,done:0,total:0,found:0};
 function coverPanel(){
@@ -674,6 +690,7 @@ document.addEventListener('click',async e=>{
   if(id==='livescan'){liveScan();return}
   if(id==='isbngo'){const v=$('#isbn').value.replace(/[^0-9Xx]/g,'');if(v.length<10){toast('That doesn’t look like an ISBN');return}identify(v);return}
 });
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('vault'))S.vaultOpen=e.target.open},true);
 document.addEventListener('change',async e=>{
   const id=e.target.id;
   if(id==='photoscan'){const f=e.target.files[0];if(!f)return;const m=$('#addmsg');m.textContent='Reading the barcode…';try{identify(await decodePhoto(f))}catch(err){m.textContent='Couldn’t read the barcode. Try a closer, sharper photo, or type the ISBN.'}}
